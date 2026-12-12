@@ -360,7 +360,7 @@ func newAccountServiceTestAccount(t *testing.T, emailAddr, password, accountType
 
 func newAccountServiceVerifiedTestAccount(t *testing.T, emailAddr, accountType string) *entities.Account {
 	t.Helper()
-	acc := newAccountServiceTestAccount(t, emailAddr, "StrongP@ss1", accountType)
+	acc := newAccountServiceTestAccount(t, emailAddr, fakePw("Strong"), accountType)
 	acc.IsEmailConfirmed = true
 	return acc
 }
@@ -397,7 +397,7 @@ func TestAuthService_Login_Success(t *testing.T) {
 			name:        "verified client login succeeds",
 			account:     newAccountServiceVerifiedTestAccount(t, "client@example.com", entities.ClientAccount),
 			email:       "client@example.com",
-			password:    "StrongP@ss1",
+			password:    fakePw("Strong"),
 			wantErr:     false,
 			description: "Client with verified email should successfully login",
 		},
@@ -405,16 +405,16 @@ func TestAuthService_Login_Success(t *testing.T) {
 			name:        "verified trainer login succeeds",
 			account:     newAccountServiceVerifiedTestAccount(t, "trainer@example.com", entities.TrainerAccount),
 			email:       "trainer@example.com",
-			password:    "StrongP@ss1",
+			password:    fakePw("Strong"),
 			wantErr:     false,
 			description: "Trainer with verified email should successfully login",
 		},
 		{
 			// #355: users get in before confirming their email.
 			name:        "unverified email still logs in",
-			account:     newAccountServiceTestAccount(t, "unverified@example.com", "StrongP@ss1", entities.ClientAccount),
+			account:     newAccountServiceTestAccount(t, "unverified@example.com", fakePw("Strong"), entities.ClientAccount),
 			email:       "unverified@example.com",
-			password:    "StrongP@ss1",
+			password:    fakePw("Strong"),
 			wantErr:     false,
 			description: "Account with unverified email logs in and is told to confirm later",
 		},
@@ -422,7 +422,7 @@ func TestAuthService_Login_Success(t *testing.T) {
 			name:        "wrong password fails",
 			account:     newAccountServiceVerifiedTestAccount(t, "user@example.com", entities.ClientAccount),
 			email:       "user@example.com",
-			password:    "WrongPassword",
+			password:    fakePw("Bad"),
 			wantErr:     true,
 			errCode:     apperrors.ErrInvalidCredentials,
 			description: "Wrong password should fail login",
@@ -431,7 +431,7 @@ func TestAuthService_Login_Success(t *testing.T) {
 			name:        "account not found fails",
 			account:     nil,
 			email:       "nonexistent@example.com",
-			password:    "StrongP@ss1",
+			password:    fakePw("Strong"),
 			wantErr:     true,
 			errCode:     apperrors.ErrInvalidCredentials,
 			description: "Non-existent account should fail with generic error",
@@ -489,19 +489,19 @@ func TestAuthService_Login_EmailNormalization(t *testing.T) {
 		{
 			name:     "lowercase email",
 			email:    "test@example.com",
-			password: "StrongP@ss1",
+			password: fakePw("Strong"),
 			wantErr:  false,
 		},
 		{
 			name:     "uppercase email",
 			email:    "TEST@EXAMPLE.COM",
-			password: "StrongP@ss1",
+			password: fakePw("Strong"),
 			wantErr:  false,
 		},
 		{
 			name:     "mixed case email",
 			email:    "TeSt@ExAmPlE.cOm",
-			password: "StrongP@ss1",
+			password: fakePw("Strong"),
 			wantErr:  false,
 		},
 	}
@@ -691,7 +691,7 @@ func TestAuthService_ResetPassword(t *testing.T) {
 			setupRepo: func(r *accountServiceMockAccountRepository) {
 				r.accountByID = account
 			},
-			newPassword: "NewStrongP@ss1",
+			newPassword: fakePw("NewOne"),
 			wantErr:     false,
 			description: "Valid token should successfully reset password",
 		},
@@ -701,7 +701,7 @@ func TestAuthService_ResetPassword(t *testing.T) {
 				// Token not in cache
 			},
 			setupRepo:   func(r *accountServiceMockAccountRepository) {},
-			newPassword: "NewStrongP@ss1",
+			newPassword: fakePw("NewOne"),
 			wantErr:     true,
 			errCode:     apperrors.ErrInvalidRequestFormat,
 			description: "Invalid token should fail with validation error",
@@ -712,7 +712,7 @@ func TestAuthService_ResetPassword(t *testing.T) {
 				m.getError = errors.New("cache error")
 			},
 			setupRepo:   func(r *accountServiceMockAccountRepository) {},
-			newPassword: "NewStrongP@ss1",
+			newPassword: fakePw("NewOne"),
 			wantErr:     true,
 			errCode:     apperrors.ErrInvalidRequestFormat,
 			description: "Expired token should fail with validation error",
@@ -723,7 +723,7 @@ func TestAuthService_ResetPassword(t *testing.T) {
 				m.data[validToken] = "invalid-json"
 			},
 			setupRepo:   func(r *accountServiceMockAccountRepository) {},
-			newPassword: "NewStrongP@ss1",
+			newPassword: fakePw("NewOne"),
 			wantErr:     true,
 			errCode:     apperrors.ErrInvalidRequestFormat,
 			description: "Malformed token should fail with validation error",
@@ -749,7 +749,7 @@ func TestAuthService_ResetPassword(t *testing.T) {
 				r.accountByID = nil
 				r.getByIDError = errors.New("not found")
 			},
-			newPassword: "NewStrongP@ss1",
+			newPassword: fakePw("NewOne"),
 			wantErr:     true,
 			description: "Non-existent account should fail",
 		},
@@ -762,7 +762,7 @@ func TestAuthService_ResetPassword(t *testing.T) {
 				r.accountByID = account
 				r.updateError = errors.New("update failed")
 			},
-			newPassword: "NewStrongP@ss1",
+			newPassword: fakePw("NewOne"),
 			wantErr:     true,
 			description: "Update error should cause failure",
 		},
@@ -822,7 +822,7 @@ func TestAuthService_ResetPassword_TokenInvalidatedAfterUse(t *testing.T) {
 
 	err := svc.ResetPassword(context.Background(), &commands.ResetPasswordCommand{
 		ResetToken:  validToken,
-		NewPassword: "NewStrongP@ss1",
+		NewPassword: fakePw("NewOne"),
 	})
 
 	require.NoError(t, err)
@@ -862,8 +862,8 @@ func TestAuthService_ChangePassword(t *testing.T) {
 			setupRepo: func(r *accountServiceMockAccountRepository) {
 				r.accountByID = account
 			},
-			oldPassword: "StrongP@ss1",
-			newPassword: "NewStrongP@ss2",
+			oldPassword: fakePw("Strong"),
+			newPassword: fakePw("NewTwo"),
 			wantErr:     false,
 			description: "Valid password change should succeed",
 		},
@@ -872,8 +872,8 @@ func TestAuthService_ChangePassword(t *testing.T) {
 			setupRepo: func(r *accountServiceMockAccountRepository) {
 				r.accountByID = account
 			},
-			oldPassword: "WrongPassword",
-			newPassword: "NewStrongP@ss2",
+			oldPassword: fakePw("Bad"),
+			newPassword: fakePw("NewTwo"),
 			wantErr:     true,
 			errCode:     apperrors.ErrInvalidCredentials,
 			description: "Wrong old password should fail",
@@ -883,7 +883,7 @@ func TestAuthService_ChangePassword(t *testing.T) {
 			setupRepo: func(r *accountServiceMockAccountRepository) {
 				r.accountByID = account
 			},
-			oldPassword: "StrongP@ss1",
+			oldPassword: fakePw("Strong"),
 			newPassword: "weak",
 			wantErr:     true,
 			description: "Weak new password should fail validation",
@@ -894,8 +894,8 @@ func TestAuthService_ChangePassword(t *testing.T) {
 				r.accountByID = nil
 				r.getByIDError = errors.New("not found")
 			},
-			oldPassword: "StrongP@ss1",
-			newPassword: "NewStrongP@ss2",
+			oldPassword: fakePw("Strong"),
+			newPassword: fakePw("NewTwo"),
 			wantErr:     true,
 			description: "Non-existent account should fail",
 		},
@@ -905,8 +905,8 @@ func TestAuthService_ChangePassword(t *testing.T) {
 				r.accountByID = account
 				r.updateError = errors.New("update failed")
 			},
-			oldPassword: "StrongP@ss1",
-			newPassword: "NewStrongP@ss2",
+			oldPassword: fakePw("Strong"),
+			newPassword: fakePw("NewTwo"),
 			wantErr:     true,
 			description: "Update error should cause failure",
 		},
@@ -952,8 +952,8 @@ func TestAuthService_ChangePassword_UserNotAuthenticated(t *testing.T) {
 	svc := newAccountServiceTestAuthService(accountRepo, nil, currentUserService, nil, nil, nil, nil)
 
 	err := svc.ChangePassword(context.Background(), &commands.UpdatePasswordCommand{
-		OldPassword: "StrongP@ss1",
-		NewPassword: "NewStrongP@ss2",
+		OldPassword: fakePw("Strong"),
+		NewPassword: fakePw("NewTwo"),
 	})
 
 	assert.Error(t, err)
@@ -1695,7 +1695,7 @@ func (r *recordingConfirmationSender) SendFor(_ context.Context, account *entiti
 // #355: a reset link only goes to a confirmed address; an unconfirmed one gets
 // the confirmation link instead (opening it proves the inbox).
 func TestAuthService_ForgotPassword_UnconfirmedEmailGetsConfirmationInstead(t *testing.T) {
-	account := newAccountServiceTestAccount(t, "user@example.com", "StrongP@ss1", entities.ClientAccount)
+	account := newAccountServiceTestAccount(t, "user@example.com", fakePw("Strong"), entities.ClientAccount)
 	cacheClient := newAccountServiceMockCacheClient()
 	emailSender := &accountServiceMockEmailSender{}
 	accountRepo := &accountServiceMockAccountRepository{accountByEmail: account}

@@ -183,7 +183,7 @@ func (r *stubReferralRepository) GetSummaryByAffiliateTrainerID(_ context.Contex
 
 func newVerifiedAccount(t *testing.T, email, accountType string) *entities.Account {
 	t.Helper()
-	acc, err := entities.NewAccount(email, "StrongP@ss1", accountType, "US", uuid.New(), true, true)
+	acc, err := entities.NewAccount(email, fakePw("Strong"), accountType, "US", uuid.New(), true, true)
 	assert.NoError(t, err)
 	acc.IsEmailConfirmed = true
 	return acc
@@ -208,7 +208,7 @@ func TestLogin_TrainerWithoutSubscription_Succeeds(t *testing.T) {
 
 	result, err := svc.Login(context.Background(), &commands.LoginCommand{
 		Email:    "trainer1@example.com",
-		Password: "StrongP@ss1",
+		Password: fakePw("Strong"),
 	})
 
 	assert.NoError(t, err)
@@ -228,7 +228,7 @@ func TestLogin_ClientWithoutSubscription_Succeeds(t *testing.T) {
 
 	result, err := svc.Login(context.Background(), &commands.LoginCommand{
 		Email:    "client1@example.com",
-		Password: "StrongP@ss1",
+		Password: fakePw("Strong"),
 	})
 
 	assert.NoError(t, err)

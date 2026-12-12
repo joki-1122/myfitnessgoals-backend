@@ -433,8 +433,8 @@ func TestDeleteImageAndDeleteFileByKeyConsistency(t *testing.T) {
 
 func TestNewUploadService_ValidConfig(t *testing.T) {
 	cfg := &Config{
-		AccessKey: "test-access-key",
-		SecretKey: "test-secret-key",
+		AccessKey: fakeKey("access"),
+		SecretKey: fakeKey("secret"),
 		Region:    "nyc3",
 		Endpoint:  "https://nyc3.digitaloceanspaces.com",
 		Bucket:    "my-bucket",

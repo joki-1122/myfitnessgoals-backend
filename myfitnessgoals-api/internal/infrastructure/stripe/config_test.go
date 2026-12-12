@@ -98,8 +98,8 @@ func TestGetPlanName(t *testing.T) {
 func TestValidate_BusinessPriceRequired(t *testing.T) {
 	t.Setenv("FRONTEND_URL", "https://app.myfitnessgoals.app")
 	cfg := &Config{
-		SecretKey:     "sk_test",
-		WebhookSecret: "whsec_test",
+		SecretKey:     fakeKey("stripe"),
+		WebhookSecret: fakeKey("webhook"),
 		Prices: PriceConfig{
 			Starter:  "price_starter",
 			Pro:      "price_pro",
@@ -116,8 +116,8 @@ func TestValidate_BusinessPriceRequired(t *testing.T) {
 func TestValidate_AllPresent(t *testing.T) {
 	t.Setenv("FRONTEND_URL", "https://app.myfitnessgoals.app")
 	cfg := &Config{
-		SecretKey:     "sk_test",
-		WebhookSecret: "whsec_test",
+		SecretKey:     fakeKey("stripe"),
+		WebhookSecret: fakeKey("webhook"),
 		Prices: PriceConfig{
 			Starter:  "price_starter",
 			Pro:      "price_pro",
@@ -133,8 +133,8 @@ func TestValidate_AllPresent(t *testing.T) {
 func TestValidate_FrontendURLRequired(t *testing.T) {
 	t.Setenv("FRONTEND_URL", "")
 	cfg := &Config{
-		SecretKey:     "sk_test",
-		WebhookSecret: "whsec_test",
+		SecretKey:     fakeKey("stripe"),
+		WebhookSecret: fakeKey("webhook"),
 		Prices: PriceConfig{
 			Starter:  "price_starter",
 			Pro:      "price_pro",
@@ -150,8 +150,8 @@ func TestValidate_FrontendURLRequired(t *testing.T) {
 
 func TestLoadConfig_DerivesCheckoutURLsFromFrontendURL(t *testing.T) {
 	t.Setenv("FRONTEND_URL", "https://dev.myfitnessgoals.app")
-	t.Setenv("STRIPE_SECRET_KEY", "sk_test")
-	t.Setenv("STRIPE_WEBHOOK_SECRET", "whsec_test")
+	t.Setenv("STRIPE_SECRET_KEY", fakeKey("stripe"))
+	t.Setenv("STRIPE_WEBHOOK_SECRET", fakeKey("webhook"))
 	t.Setenv("STRIPE_PRICE_STARTER", "price_starter")
 	t.Setenv("STRIPE_PRICE_PRO", "price_pro")
 	t.Setenv("STRIPE_PRICE_ELITE", "price_elite")
@@ -175,8 +175,8 @@ func TestLoadConfig_DerivesCheckoutURLsFromFrontendURL(t *testing.T) {
 
 func TestLoadConfig_TrimsFrontendURLTrailingSlash(t *testing.T) {
 	t.Setenv("FRONTEND_URL", "https://app.myfitnessgoals.app/")
-	t.Setenv("STRIPE_SECRET_KEY", "sk_test")
-	t.Setenv("STRIPE_WEBHOOK_SECRET", "whsec_test")
+	t.Setenv("STRIPE_SECRET_KEY", fakeKey("stripe"))
+	t.Setenv("STRIPE_WEBHOOK_SECRET", fakeKey("webhook"))
 	t.Setenv("STRIPE_PRICE_STARTER", "price_starter")
 	t.Setenv("STRIPE_PRICE_PRO", "price_pro")
 	t.Setenv("STRIPE_PRICE_ELITE", "price_elite")

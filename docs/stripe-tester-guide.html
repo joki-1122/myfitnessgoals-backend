@@ -226,19 +226,19 @@
   <tr><th></th><th>Card number</th><th>What happens</th><th>What you should verify in the app</th></tr>
   <tr>
     <td><span class="tag ok">✓</span></td>
-    <td class="mono">4242 4242 4242 4242</td>
+    <td class="mono">Stripe test card (Visa success card, ends 4242)</td>
     <td>Visa, succeeds immediately. No 3-D Secure challenge.</td>
     <td>Stripe redirects to <code>/billing?checkout=success</code>. Within ~1–10 s the green "Subscription active" card appears and the chosen plan is highlighted as the current plan.</td>
   </tr>
   <tr>
     <td><span class="tag ok">✓</span></td>
-    <td class="mono">5555 5555 5555 4444</td>
+    <td class="mono">Stripe test card (Mastercard success card, ends 4444)</td>
     <td>Mastercard success.</td>
     <td>Same as above. Use to confirm non-Visa cards also work.</td>
   </tr>
   <tr>
     <td><span class="tag ok">✓</span></td>
-    <td class="mono">3782 822463 10005</td>
+    <td class="mono">Stripe test card (American Express success card, ends 0005)</td>
     <td>American Express success (4-digit CVC).</td>
     <td>Same as above. Verifies Amex acceptance.</td>
   </tr>
@@ -249,13 +249,13 @@
   <tr><th></th><th>Card number</th><th>What happens</th><th>What you should verify in the app</th></tr>
   <tr>
     <td><span class="tag auth">⚠</span></td>
-    <td class="mono">4000 0025 0000 3155</td>
+    <td class="mono">Stripe test card (3-D Secure required card, ends 3155)</td>
     <td>Requires authentication on every payment. Stripe shows an SCA modal.</td>
     <td>Authentication modal appears. Subscription only becomes active after you click "Complete authentication".</td>
   </tr>
   <tr>
     <td><span class="tag auth">⚠</span></td>
-    <td class="mono">4000 0027 6000 3184</td>
+    <td class="mono">Stripe test card (3-D Secure always-authenticate card, ends 3184)</td>
     <td>Authentication required, then succeeds.</td>
     <td>Same flow, useful for confirming the post-auth success path.</td>
   </tr>
@@ -266,37 +266,37 @@
   <tr><th></th><th>Card number</th><th>What happens</th><th>What you should verify in the app</th></tr>
   <tr>
     <td><span class="tag fail">✗</span></td>
-    <td class="mono">4000 0000 0000 0002</td>
+    <td class="mono">Stripe test card (generic decline card, ends 0002)</td>
     <td>Generic <code>card_declined</code>.</td>
     <td>Stripe shows a friendly decline message. No charge. The billing page stays on plan selection.</td>
   </tr>
   <tr>
     <td><span class="tag fail">✗</span></td>
-    <td class="mono">4000 0000 0000 9995</td>
+    <td class="mono">Stripe test card (insufficient funds card, ends 9995)</td>
     <td><code>insufficient_funds</code>.</td>
     <td>Decline reason "insufficient funds" shown. App remains unsubscribed.</td>
   </tr>
   <tr>
     <td><span class="tag fail">✗</span></td>
-    <td class="mono">4000 0000 0000 9987</td>
+    <td class="mono">Stripe test card (lost card decline, ends 9987)</td>
     <td><code>lost_card</code>.</td>
     <td>Decline message indicating the card was reported lost.</td>
   </tr>
   <tr>
     <td><span class="tag fail">✗</span></td>
-    <td class="mono">4000 0000 0000 0069</td>
+    <td class="mono">Stripe test card (expired card decline, ends 0069)</td>
     <td><code>expired_card</code>.</td>
     <td>Decline message indicating the card is expired.</td>
   </tr>
   <tr>
     <td><span class="tag fail">✗</span></td>
-    <td class="mono">4000 0000 0000 0127</td>
+    <td class="mono">Stripe test card (incorrect CVC decline, ends 0127)</td>
     <td><code>incorrect_cvc</code>.</td>
     <td>Decline message indicating incorrect CVC.</td>
   </tr>
   <tr>
     <td><span class="tag fail">✗</span></td>
-    <td class="mono">4100 0000 0000 0019</td>
+    <td class="mono">Stripe test card (highest-risk blocked card, ends 0019)</td>
     <td>Flagged as fraudulent.</td>
     <td>Decline message similar to a generic decline. Use to test the "contact support" UX path.</td>
   </tr>
@@ -307,7 +307,7 @@
   <tr><th></th><th>Card number</th><th>What happens</th><th>What you should verify in the app</th></tr>
   <tr>
     <td><span class="tag renew">⟲</span></td>
-    <td class="mono">4000 0000 0000 0341</td>
+    <td class="mono">Stripe test card (attaches but fails on charge card, ends 0341)</td>
     <td>Card is attached successfully but the first renewal charge fails.</td>
     <td>Initial subscription becomes active. On the next renewal cycle, the subscription should flip to <code>past_due</code>, the user should receive a payment-failed notification, and the mobile app should show "Action Required". See scenario 11 for how to trigger the renewal without waiting a month.</td>
   </tr>
@@ -323,13 +323,13 @@
   <tr>
     <td class="num">1</td>
     <td><strong>Happy path subscription</strong></td>
-    <td>Log in as a fresh trainer. Open Billing. Pick a plan. Pay with <code>4242 4242 4242 4242</code> (any future expiry, any CVC, any ZIP).</td>
+    <td>Log in as a fresh trainer. Open Billing. Pick a plan. Pay with <code>Stripe test card (Visa success card, ends 4242)</code> (any future expiry, any CVC, any ZIP).</td>
     <td>Stripe redirects to <code>/billing?checkout=success</code>. Within ~1–10 s a green "Subscription active" card appears and the chosen plan is highlighted as the current plan. If the trainer has the mobile app installed, a payment-success push notification arrives (title only, no amount). Refreshing the page keeps the active state.</td>
   </tr>
   <tr>
     <td class="num">2</td>
     <td><strong>3-D Secure authentication</strong></td>
-    <td>Repeat the subscription flow with card <code>4000 0025 0000 3155</code>. Complete the authentication modal that Stripe presents.</td>
+    <td>Repeat the subscription flow with card <code>Stripe test card (3-D Secure required card, ends 3155)</code>. Complete the authentication modal that Stripe presents.</td>
     <td>Subscription does <strong>not</strong> activate until the modal is completed. After completing, the success flow matches scenario 1.</td>
   </tr>
   <tr>
@@ -341,7 +341,7 @@
   <tr>
     <td class="num">4</td>
     <td><strong>Generic decline</strong></td>
-    <td>Subscription flow with <code>4000 0000 0000 0002</code>.</td>
+    <td>Subscription flow with <code>Stripe test card (generic decline card, ends 0002)</code>.</td>
     <td>Stripe shows a decline message. User is returned to plan selection. No subscription created in the account.</td>
   </tr>
   <tr>
@@ -388,13 +388,13 @@
   <tr>
     <td class="num">10</td>
     <td><strong>Re-subscribe after past_due</strong></td>
-    <td>Take a trainer whose subscription is in <code>past_due</code> state (use the result of scenario 11, or set it manually in Stripe). Pick a plan (same or different) and pay with <code>4242 4242 4242 4242</code>.</td>
+    <td>Take a trainer whose subscription is in <code>past_due</code> state (use the result of scenario 11, or set it manually in Stripe). Pick a plan (same or different) and pay with <code>Stripe test card (Visa success card, ends 4242)</code>.</td>
     <td>Checkout succeeds. The existing <code>past_due</code> record is replaced by an active one — no duplicate subscription is created in Stripe. The plan shown after success matches the picked plan.</td>
   </tr>
   <tr>
     <td class="num">11</td>
     <td><strong>Renewal failure (requires Sandbox Administrator)</strong></td>
-    <td>Subscribe with card <code>4000 0000 0000 0341</code>. In Stripe Dashboard, attach a <strong>test clock</strong> to that customer (Customers → click customer → Test clock → Advance time) and advance past the next billing date — or manually pay the customer's invoice with the same failing card.</td>
+    <td>Subscribe with card <code>Stripe test card (attaches but fails on charge card, ends 0341)</code>. In Stripe Dashboard, attach a <strong>test clock</strong> to that customer (Customers → click customer → Test clock → Advance time) and advance past the next billing date — or manually pay the customer's invoice with the same failing card.</td>
     <td>Subscription transitions to <code>past_due</code>. The user receives a payment-failed push notification (title only, no amount). On the next request, the mobile app shows Action Required. On web, the billing page shows "Subscription required".</td>
   </tr>
   <tr>

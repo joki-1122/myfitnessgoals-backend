@@ -289,7 +289,7 @@ func newTestTrainer(t *testing.T) *entities.Trainer {
 func TestUserService_UpdatePassword_ValidOldPassword_Succeeds(t *testing.T) {
 	accID := uuid.New()
 	email := "user@example.com"
-	account := newTestAccount(t, email, "OldPass123!", entities.ClientAccount)
+	account := newTestAccount(t, email, fakePw("Old"), entities.ClientAccount)
 
 	currentSvc := &stubCurrentUserServiceForUser{
 		user: &shared.CurrentUser{
@@ -307,8 +307,8 @@ func TestUserService_UpdatePassword_ValidOldPassword_Succeeds(t *testing.T) {
 	svc := NewUser(currentSvc, accountRepo, trainerRepo, clientRepo, &userServiceNotificationStub{}, &testLogger{})
 
 	cmd := &commands.UpdatePasswordCommand{
-		OldPassword: "OldPass123!",
-		NewPassword: "NewPass456!",
+		OldPassword: fakePw("Old"),
+		NewPassword: fakePw("New"),
 	}
 
 	err := svc.UpdatePassword(context.Background(), cmd)
@@ -320,7 +320,7 @@ func TestUserService_UpdatePassword_ValidOldPassword_Succeeds(t *testing.T) {
 func TestUserService_UpdatePassword_InvalidOldPassword_Fails(t *testing.T) {
 	accID := uuid.New()
 	email := "user@example.com"
-	account := newTestAccount(t, email, "OldPass123!", entities.ClientAccount)
+	account := newTestAccount(t, email, fakePw("Old"), entities.ClientAccount)
 
 	currentSvc := &stubCurrentUserServiceForUser{
 		user: &shared.CurrentUser{
@@ -338,8 +338,8 @@ func TestUserService_UpdatePassword_InvalidOldPassword_Fails(t *testing.T) {
 	svc := NewUser(currentSvc, accountRepo, trainerRepo, clientRepo, &userServiceNotificationStub{}, &testLogger{})
 
 	cmd := &commands.UpdatePasswordCommand{
-		OldPassword: "WrongPass123!",
-		NewPassword: "NewPass456!",
+		OldPassword: fakePw("Wrong"),
+		NewPassword: fakePw("New"),
 	}
 
 	err := svc.UpdatePassword(context.Background(), cmd)
@@ -362,8 +362,8 @@ func TestUserService_UpdatePassword_GetCurrentUserFails_PropagatesError(t *testi
 	svc := NewUser(currentSvc, accountRepo, trainerRepo, clientRepo, &userServiceNotificationStub{}, &testLogger{})
 
 	cmd := &commands.UpdatePasswordCommand{
-		OldPassword: "OldPass123!",
-		NewPassword: "NewPass456!",
+		OldPassword: fakePw("Old"),
+		NewPassword: fakePw("New"),
 	}
 
 	err := svc.UpdatePassword(context.Background(), cmd)
@@ -393,8 +393,8 @@ func TestUserService_UpdatePassword_AccountNotFound_Fails(t *testing.T) {
 	svc := NewUser(currentSvc, accountRepo, trainerRepo, clientRepo, &userServiceNotificationStub{}, &testLogger{})
 
 	cmd := &commands.UpdatePasswordCommand{
-		OldPassword: "OldPass123!",
-		NewPassword: "NewPass456!",
+		OldPassword: fakePw("Old"),
+		NewPassword: fakePw("New"),
 	}
 
 	err := svc.UpdatePassword(context.Background(), cmd)
@@ -405,7 +405,7 @@ func TestUserService_UpdatePassword_AccountNotFound_Fails(t *testing.T) {
 func TestUserService_UpdatePassword_UpdateAccountFails_PropagatesError(t *testing.T) {
 	accID := uuid.New()
 	email := "user@example.com"
-	account := newTestAccount(t, email, "OldPass123!", entities.ClientAccount)
+	account := newTestAccount(t, email, fakePw("Old"), entities.ClientAccount)
 
 	currentSvc := &stubCurrentUserServiceForUser{
 		user: &shared.CurrentUser{
@@ -426,8 +426,8 @@ func TestUserService_UpdatePassword_UpdateAccountFails_PropagatesError(t *testin
 	svc := NewUser(currentSvc, accountRepo, trainerRepo, clientRepo, &userServiceNotificationStub{}, &testLogger{})
 
 	cmd := &commands.UpdatePasswordCommand{
-		OldPassword: "OldPass123!",
-		NewPassword: "NewPass456!",
+		OldPassword: fakePw("Old"),
+		NewPassword: fakePw("New"),
 	}
 
 	err := svc.UpdatePassword(context.Background(), cmd)

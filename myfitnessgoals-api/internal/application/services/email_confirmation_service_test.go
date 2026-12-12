@@ -137,7 +137,7 @@ type confirmFixture struct {
 func newConfirmFixture(t *testing.T, accountType string, confirmed bool) *confirmFixture {
 	t.Helper()
 	t.Setenv("JWT_TOKEN_SECRET", "test-secret")
-	acc, err := entities.NewAccount("ana@example.com", "StrongP@ss1", accountType, "HR", uuid.New(), true, true)
+	acc, err := entities.NewAccount("ana@example.com", fakePw("Strong"), accountType, "HR", uuid.New(), true, true)
 	require.NoError(t, err)
 	acc.IsEmailConfirmed = confirmed
 	acc.DeviceLanguage = "hr"
@@ -390,7 +390,7 @@ func TestEmailConfirmation_RemoveAbandonedUnconfirmed(t *testing.T) {
 // ---- entity rules ----
 
 func TestAccount_EmailConfirmationRules(t *testing.T) {
-	acc, err := entities.NewAccount("ana@example.com", "StrongP@ss1", entities.TrainerAccount, "HR", uuid.New(), true, true)
+	acc, err := entities.NewAccount("ana@example.com", fakePw("Strong"), entities.TrainerAccount, "HR", uuid.New(), true, true)
 	require.NoError(t, err)
 	now := time.Now()
 

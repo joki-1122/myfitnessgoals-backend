@@ -12,7 +12,7 @@ import (
 // (equal to created_at). This is what lets the rest of the system treat last_active_at
 // as always-present (NOT NULL) and skip any "never active" special case.
 func TestNewAccount_SeedsLastActiveAt(t *testing.T) {
-	acc, err := NewAccount("user@example.com", "StrongP@ss1", ClientAccount, "HR", uuid.New(), true, true)
+	acc, err := NewAccount("user@example.com", fakePw("Strong"), ClientAccount, "HR", uuid.New(), true, true)
 	require.NoError(t, err)
 	require.NotNil(t, acc)
 

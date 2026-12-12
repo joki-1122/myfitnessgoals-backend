@@ -656,7 +656,7 @@ func TestClientService_RegisterClient_WithInviteCode_ConnectsTrainer(t *testing.
 
 	_, err := svc.RegisterClient(context.Background(), &commands.RegisterClientCommand{
 		FirstName: "Ana", LastName: "Horvat", Sex: "female", DateOfBirth: "01-01-1995",
-		Email: "ana@example.com", Password: "StrongPass123!", Country: "HR",
+		Email: "ana@example.com", Password: fakePw("Signup"), Country: "HR",
 		TermsAccepted: true, PrivacyAccepted: true, HealthDataConsent: true,
 		InviteCode: "ABCD2345",
 	})
@@ -678,7 +678,7 @@ func TestClientService_RegisterClient_WithoutInviteCode_SkipsConnector(t *testin
 
 	_, err := svc.RegisterClient(context.Background(), &commands.RegisterClientCommand{
 		FirstName: "Ana", LastName: "Horvat", Sex: "female", DateOfBirth: "01-01-1995",
-		Email: "ana@example.com", Password: "StrongPass123!", Country: "HR",
+		Email: "ana@example.com", Password: fakePw("Signup"), Country: "HR",
 		TermsAccepted: true, PrivacyAccepted: true, HealthDataConsent: true,
 	})
 
