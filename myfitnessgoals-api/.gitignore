@@ -1,0 +1,6 @@
+.vscode/
+
+__debug*
+main
+myfitnessgoals-api
+.env

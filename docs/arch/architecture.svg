@@ -1,0 +1,173 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 960 720" width="960" height="720">
+  <style>
+    text { font-family: 'Courier New', monospace; fill: #caf0f8; }
+  </style>
+  <defs>
+    <pattern id="grid" width="30" height="30" patternUnits="userSpaceOnUse">
+      <path d="M 30 0 L 0 0 0 30" fill="none" stroke="#112240" stroke-width="0.5"/>
+    </pattern>
+    <marker id="arrow-cyan" markerWidth="8" markerHeight="6" refX="7" refY="3" orient="auto">
+      <polygon points="0 0, 8 3, 0 6" fill="#00b4d8"/>
+    </marker>
+    <marker id="arrow-green" markerWidth="8" markerHeight="6" refX="7" refY="3" orient="auto">
+      <polygon points="0 0, 8 3, 0 6" fill="#06d6a0"/>
+    </marker>
+    <marker id="arrow-orange" markerWidth="8" markerHeight="6" refX="7" refY="3" orient="auto">
+      <polygon points="0 0, 8 3, 0 6" fill="#f77f00"/>
+    </marker>
+    <marker id="arrow-muted" markerWidth="8" markerHeight="6" refX="7" refY="3" orient="auto">
+      <polygon points="0 0, 8 3, 0 6" fill="#48cae4" opacity="0.6"/>
+    </marker>
+  </defs>
+  <rect width="960" height="720" fill="#0a1628"/>
+  <rect width="960" height="720" fill="url(#grid)" opacity="0.6"/>
+  <text x="480" y="30" text-anchor="middle" fill="#00b4d8" font-size="16" font-weight="700" letter-spacing="0.1em">MYFITNESSGOALS BACKEND — SYSTEM ARCHITECTURE</text>
+  <rect x="30" y="46" width="900" height="72" rx="2" fill="none" stroke="#00b4d8" stroke-width="0.5" stroke-dasharray="6,3"/>
+  <text x="42" y="62" fill="#48cae4" font-size="10" opacity="0.6">CLIENT LAYER</text>
+  <rect x="180" y="58" width="150" height="48" rx="2" fill="#0d1f3c" stroke="#00b4d8" stroke-width="1"/>
+  <text x="255" y="78" text-anchor="middle" fill="#caf0f8" font-size="13" font-weight="400">Mobile App</text>
+  <text x="255" y="94" text-anchor="middle" fill="#48cae4" font-size="10" opacity="0.6">iOS / Android</text>
+  <rect x="630" y="58" width="150" height="48" rx="2" fill="#0d1f3c" stroke="#06d6a0" stroke-width="1"/>
+  <text x="705" y="78" text-anchor="middle" fill="#06d6a0" font-size="13" font-weight="400">AI Agent</text>
+  <text x="705" y="94" text-anchor="middle" fill="#48cae4" font-size="10" opacity="0.6">MCP Client</text>
+  <rect x="30" y="134" width="900" height="72" rx="2" fill="none" stroke="#00b4d8" stroke-width="0.5" stroke-dasharray="6,3"/>
+  <text x="42" y="150" fill="#48cae4" font-size="10" opacity="0.6">API LAYER</text>
+  <rect x="130" y="146" width="200" height="48" rx="2" fill="#0d1f3c" stroke="#00b4d8" stroke-width="1.5"/>
+  <text x="230" y="166" text-anchor="middle" fill="#ffffff" font-size="13" font-weight="700">Echo REST API</text>
+  <text x="230" y="182" text-anchor="middle" fill="#48cae4" font-size="10" opacity="0.6">/api/v1/*</text>
+  <rect x="630" y="146" width="200" height="48" rx="2" fill="#0d1f3c" stroke="#06d6a0" stroke-width="1.5"/>
+  <text x="730" y="166" text-anchor="middle" fill="#06d6a0" font-size="13" font-weight="700">MCP Server</text>
+  <text x="730" y="182" text-anchor="middle" fill="#48cae4" font-size="10" opacity="0.6">go-sdk / call_api</text>
+  <rect x="380" y="146" width="210" height="48" rx="2" fill="#0d1f3c" stroke="#00b4d8" stroke-width="1"/>
+  <text x="485" y="164" text-anchor="middle" fill="#caf0f8" font-size="12" font-weight="400">Middleware</text>
+  <text x="485" y="180" text-anchor="middle" fill="#48cae4" font-size="9" opacity="0.6">JWT / Admin / Subscription / Lang</text>
+  <rect x="30" y="222" width="900" height="72" rx="2" fill="none" stroke="#00b4d8" stroke-width="0.5" stroke-dasharray="6,3"/>
+  <text x="42" y="238" fill="#48cae4" font-size="10" opacity="0.6">CONTROLLERS</text>
+  <rect x="60" y="246" width="90" height="36" rx="2" fill="#0d1f3c" stroke="#00b4d8" stroke-width="0.8"/>
+  <text x="105" y="269" text-anchor="middle" fill="#caf0f8" font-size="11">User</text>
+  <rect x="170" y="246" width="90" height="36" rx="2" fill="#0d1f3c" stroke="#00b4d8" stroke-width="0.8"/>
+  <text x="215" y="269" text-anchor="middle" fill="#caf0f8" font-size="11">Account</text>
+  <rect x="290" y="246" width="90" height="36" rx="2" fill="#0d1f3c" stroke="#00b4d8" stroke-width="0.8"/>
+  <text x="335" y="269" text-anchor="middle" fill="#caf0f8" font-size="11">Trainer</text>
+  <rect x="400" y="246" width="90" height="36" rx="2" fill="#0d1f3c" stroke="#00b4d8" stroke-width="0.8"/>
+  <text x="445" y="269" text-anchor="middle" fill="#caf0f8" font-size="11">Client</text>
+  <rect x="510" y="246" width="90" height="36" rx="2" fill="#0d1f3c" stroke="#00b4d8" stroke-width="0.8"/>
+  <text x="555" y="269" text-anchor="middle" fill="#caf0f8" font-size="11">Workout</text>
+  <rect x="620" y="246" width="90" height="36" rx="2" fill="#0d1f3c" stroke="#00b4d8" stroke-width="0.8"/>
+  <text x="665" y="269" text-anchor="middle" fill="#caf0f8" font-size="11">Chat</text>
+  <rect x="730" y="246" width="90" height="36" rx="2" fill="#0d1f3c" stroke="#00b4d8" stroke-width="0.8"/>
+  <text x="775" y="269" text-anchor="middle" fill="#caf0f8" font-size="11">Sub</text>
+  <rect x="840" y="246" width="90" height="36" rx="2" fill="#0d1f3c" stroke="#00b4d8" stroke-width="0.8"/>
+  <text x="885" y="269" text-anchor="middle" fill="#caf0f8" font-size="11">Admin</text>
+  <rect x="30" y="310" width="900" height="90" rx="2" fill="none" stroke="#00b4d8" stroke-width="0.5" stroke-dasharray="6,3"/>
+  <text x="42" y="326" fill="#48cae4" font-size="10" opacity="0.6">APPLICATION SERVICES</text>
+  <rect x="60" y="336" width="90" height="28" rx="2" fill="#0d1f3c" stroke="#48cae4" stroke-width="0.8"/>
+  <text x="105" y="355" text-anchor="middle" fill="#caf0f8" font-size="10">UserSvc</text>
+  <rect x="170" y="336" width="90" height="28" rx="2" fill="#0d1f3c" stroke="#48cae4" stroke-width="0.8"/>
+  <text x="215" y="355" text-anchor="middle" fill="#caf0f8" font-size="10">AuthSvc</text>
+  <rect x="290" y="336" width="90" height="28" rx="2" fill="#0d1f3c" stroke="#48cae4" stroke-width="0.8"/>
+  <text x="335" y="355" text-anchor="middle" fill="#caf0f8" font-size="10">TrainerSvc</text>
+  <rect x="400" y="336" width="90" height="28" rx="2" fill="#0d1f3c" stroke="#48cae4" stroke-width="0.8"/>
+  <text x="445" y="355" text-anchor="middle" fill="#caf0f8" font-size="10">ClientSvc</text>
+  <rect x="510" y="336" width="90" height="28" rx="2" fill="#0d1f3c" stroke="#48cae4" stroke-width="0.8"/>
+  <text x="555" y="355" text-anchor="middle" fill="#caf0f8" font-size="10">WorkoutSvc</text>
+  <rect x="620" y="336" width="90" height="28" rx="2" fill="#0d1f3c" stroke="#48cae4" stroke-width="0.8"/>
+  <text x="665" y="355" text-anchor="middle" fill="#caf0f8" font-size="10">ChatSvc</text>
+  <rect x="730" y="336" width="90" height="28" rx="2" fill="#0d1f3c" stroke="#48cae4" stroke-width="0.8"/>
+  <text x="775" y="355" text-anchor="middle" fill="#caf0f8" font-size="10">MsgSvc</text>
+  <rect x="60" y="370" width="90" height="28" rx="2" fill="#0d1f3c" stroke="#48cae4" stroke-width="0.8"/>
+  <text x="105" y="389" text-anchor="middle" fill="#caf0f8" font-size="10">SubSvc</text>
+  <rect x="170" y="370" width="90" height="28" rx="2" fill="#0d1f3c" stroke="#48cae4" stroke-width="0.8"/>
+  <text x="215" y="389" text-anchor="middle" fill="#caf0f8" font-size="10">ContractSvc</text>
+  <rect x="290" y="370" width="90" height="28" rx="2" fill="#0d1f3c" stroke="#48cae4" stroke-width="0.8"/>
+  <text x="335" y="389" text-anchor="middle" fill="#caf0f8" font-size="10">RoutineSvc</text>
+  <rect x="400" y="370" width="90" height="28" rx="2" fill="#0d1f3c" stroke="#48cae4" stroke-width="0.8"/>
+  <text x="445" y="389" text-anchor="middle" fill="#caf0f8" font-size="10">ExerciseSvc</text>
+  <rect x="510" y="370" width="90" height="28" rx="2" fill="#0d1f3c" stroke="#48cae4" stroke-width="0.8"/>
+  <text x="555" y="389" text-anchor="middle" fill="#caf0f8" font-size="10">SetSvc</text>
+  <rect x="620" y="370" width="90" height="28" rx="2" fill="#0d1f3c" stroke="#48cae4" stroke-width="0.8"/>
+  <text x="665" y="389" text-anchor="middle" fill="#caf0f8" font-size="10">SSESvc</text>
+  <rect x="730" y="370" width="90" height="28" rx="2" fill="#0d1f3c" stroke="#48cae4" stroke-width="0.8"/>
+  <text x="775" y="389" text-anchor="middle" fill="#caf0f8" font-size="10">SyncSvc</text>
+  <rect x="30" y="416" width="440" height="72" rx="2" fill="none" stroke="#00b4d8" stroke-width="0.5" stroke-dasharray="6,3"/>
+  <text x="42" y="432" fill="#48cae4" font-size="10" opacity="0.6">DOMAIN LAYER</text>
+  <rect x="50" y="440" width="120" height="36" rx="2" fill="#0d1f3c" stroke="#00b4d8" stroke-width="1"/>
+  <text x="110" y="462" text-anchor="middle" fill="#ffffff" font-size="12" font-weight="700">Entities</text>
+  <rect x="190" y="440" width="120" height="36" rx="2" fill="#0d1f3c" stroke="#00b4d8" stroke-width="1"/>
+  <text x="250" y="456" text-anchor="middle" fill="#caf0f8" font-size="12" font-weight="400">Repositories</text>
+  <text x="250" y="470" text-anchor="middle" fill="#48cae4" font-size="9" opacity="0.6">interfaces</text>
+  <rect x="330" y="440" width="120" height="36" rx="2" fill="#0d1f3c" stroke="#00b4d8" stroke-width="1"/>
+  <text x="390" y="456" text-anchor="middle" fill="#caf0f8" font-size="12" font-weight="400">Gateways</text>
+  <text x="390" y="470" text-anchor="middle" fill="#48cae4" font-size="9" opacity="0.6">interfaces</text>
+  <rect x="490" y="416" width="440" height="72" rx="2" fill="none" stroke="#f77f00" stroke-width="0.5" stroke-dasharray="6,3"/>
+  <text x="502" y="432" fill="#f77f00" font-size="10" opacity="0.8">INFRASTRUCTURE</text>
+  <rect x="510" y="440" width="110" height="36" rx="2" fill="#0d1f3c" stroke="#f77f00" stroke-width="0.8"/>
+  <text x="565" y="462" text-anchor="middle" fill="#caf0f8" font-size="11">GORM Repos</text>
+  <rect x="640" y="440" width="110" height="36" rx="2" fill="#0d1f3c" stroke="#f77f00" stroke-width="0.8"/>
+  <text x="695" y="462" text-anchor="middle" fill="#caf0f8" font-size="11">Stripe GW</text>
+  <rect x="770" y="440" width="110" height="36" rx="2" fill="#0d1f3c" stroke="#f77f00" stroke-width="0.8"/>
+  <text x="825" y="462" text-anchor="middle" fill="#caf0f8" font-size="11">Firebase</text>
+  <rect x="30" y="504" width="900" height="72" rx="2" fill="none" stroke="#f77f00" stroke-width="0.5" stroke-dasharray="6,3"/>
+  <text x="42" y="520" fill="#f77f00" font-size="10" opacity="0.6">EXTERNAL SERVICES</text>
+  <rect x="60" y="530" width="120" height="36" rx="2" fill="#0d1f3c" stroke="#f77f00" stroke-width="0.8"/>
+  <text x="120" y="548" text-anchor="middle" fill="#caf0f8" font-size="11">PostgreSQL</text>
+  <text x="120" y="562" text-anchor="middle" fill="#48cae4" font-size="8" opacity="0.5">GORM + pgx</text>
+  <rect x="210" y="530" width="120" height="36" rx="2" fill="#0d1f3c" stroke="#f77f00" stroke-width="0.8"/>
+  <text x="270" y="548" text-anchor="middle" fill="#caf0f8" font-size="11">Azure Blob</text>
+  <text x="270" y="562" text-anchor="middle" fill="#48cae4" font-size="8" opacity="0.5">Object Storage</text>
+  <rect x="370" y="530" width="120" height="36" rx="2" fill="#0d1f3c" stroke="#f77f00" stroke-width="0.8"/>
+  <text x="430" y="548" text-anchor="middle" fill="#caf0f8" font-size="11">SendGrid</text>
+  <text x="430" y="562" text-anchor="middle" fill="#48cae4" font-size="8" opacity="0.5">Email</text>
+  <rect x="510" y="530" width="120" height="36" rx="2" fill="#0d1f3c" stroke="#f77f00" stroke-width="0.8"/>
+  <text x="570" y="548" text-anchor="middle" fill="#caf0f8" font-size="11">Firebase</text>
+  <text x="570" y="562" text-anchor="middle" fill="#48cae4" font-size="8" opacity="0.5">Push + Auth</text>
+  <rect x="650" y="530" width="120" height="36" rx="2" fill="#0d1f3c" stroke="#f77f00" stroke-width="0.8"/>
+  <text x="710" y="548" text-anchor="middle" fill="#caf0f8" font-size="11">Stripe</text>
+  <text x="710" y="562" text-anchor="middle" fill="#48cae4" font-size="8" opacity="0.5">Payments</text>
+  <rect x="790" y="530" width="120" height="36" rx="2" fill="#0d1f3c" stroke="#f77f00" stroke-width="0.8"/>
+  <text x="850" y="548" text-anchor="middle" fill="#caf0f8" font-size="11">Redis</text>
+  <text x="850" y="562" text-anchor="middle" fill="#48cae4" font-size="8" opacity="0.5">Cache</text>
+  <line x1="255" y1="106" x2="230" y2="146" stroke="#00b4d8" stroke-width="1.5" marker-end="url(#arrow-cyan)"/>
+  <text x="230" y="132" text-anchor="middle" fill="#48cae4" font-size="9" opacity="0.6">REST</text>
+  <line x1="705" y1="106" x2="730" y2="146" stroke="#06d6a0" stroke-width="1.5" marker-end="url(#arrow-green)"/>
+  <text x="728" y="132" text-anchor="middle" fill="#06d6a0" font-size="9" opacity="0.6">MCP</text>
+  <line x1="230" y1="194" x2="230" y2="246" stroke="#00b4d8" stroke-width="1" marker-end="url(#arrow-cyan)"/>
+  <text x="244" y="224" fill="#48cae4" font-size="9" opacity="0.6">route</text>
+  <polyline points="630,170 390,170" stroke="#06d6a0" stroke-width="1" fill="none" stroke-dasharray="4,2" marker-end="url(#arrow-green)"/>
+  <text x="510" y="164" text-anchor="middle" fill="#06d6a0" font-size="9" opacity="0.6">proxy</text>
+  <line x1="230" y1="282" x2="230" y2="336" stroke="#00b4d8" stroke-width="1" marker-end="url(#arrow-cyan)"/>
+  <text x="244" y="314" fill="#48cae4" font-size="9" opacity="0.6">call</text>
+  <line x1="250" y1="398" x2="250" y2="440" stroke="#00b4d8" stroke-width="1" marker-end="url(#arrow-cyan)"/>
+  <polyline points="560,398 560,440" stroke="#f77f00" stroke-width="1" fill="none" marker-end="url(#arrow-orange)"/>
+  <line x1="120" y1="476" x2="120" y2="530" stroke="#f77f00" stroke-width="1" marker-end="url(#arrow-orange)"/>
+  <text x="108" y="510" text-anchor="end" fill="#f77f00" font-size="8" opacity="0.6">SQL</text>
+  <line x1="565" y1="476" x2="565" y2="530" stroke="#f77f00" stroke-width="1" marker-end="url(#arrow-orange)"/>
+  <text x="553" y="510" text-anchor="end" fill="#f77f00" font-size="8" opacity="0.6">push</text>
+  <polyline points="700,476 700,530" stroke="#f77f00" stroke-width="1" fill="none" marker-end="url(#arrow-orange)"/>
+  <text x="712" y="510" fill="#f77f00" font-size="8" opacity="0.6">API</text>
+  <polyline points="840,476 840,530" stroke="#f77f00" stroke-width="1" fill="none" marker-end="url(#arrow-orange)"/>
+  <text x="852" y="510" fill="#f77f00" font-size="8" opacity="0.6">get/set</text>
+  <rect x="30" y="590" width="900" height="50" rx="2" fill="none" stroke="#48cae4" stroke-width="0.5" stroke-dasharray="4,2" opacity="0.5"/>
+  <text x="42" y="606" fill="#48cae4" font-size="10" opacity="0.4">BACKGROUND JOBS (CRON)</text>
+  <rect x="120" y="610" width="150" height="22" rx="2" fill="#0d1f3c" stroke="#48cae4" stroke-width="0.5" opacity="0.5"/>
+  <text x="195" y="626" text-anchor="middle" fill="#48cae4" font-size="9" opacity="0.5">Contract Expiration</text>
+  <rect x="290" y="610" width="150" height="22" rx="2" fill="#0d1f3c" stroke="#48cae4" stroke-width="0.5" opacity="0.5"/>
+  <text x="365" y="626" text-anchor="middle" fill="#48cae4" font-size="9" opacity="0.5">Account Cleanup</text>
+  <rect x="460" y="610" width="150" height="22" rx="2" fill="#0d1f3c" stroke="#48cae4" stroke-width="0.5" opacity="0.5"/>
+  <text x="535" y="626" text-anchor="middle" fill="#48cae4" font-size="9" opacity="0.5">Dashboard Cache</text>
+  <text x="920" y="350" text-anchor="end" fill="#06d6a0" font-size="9" opacity="0.6">SSE</text>
+  <line x1="830" y1="355" x2="830" y2="246" stroke="#06d6a0" stroke-width="0.8" stroke-dasharray="4,2" marker-end="url(#arrow-green)"/>
+  <text x="845" y="300" fill="#06d6a0" font-size="8" opacity="0.5">pg LISTEN</text>
+  <rect x="700" y="654" width="240" height="50" rx="2" fill="#0d1f3c" stroke="#00b4d8" stroke-width="1"/>
+  <line x1="700" y1="670" x2="940" y2="670" stroke="#00b4d8" stroke-width="0.5"/>
+  <text x="820" y="666" text-anchor="middle" fill="#48cae4" font-size="9" opacity="0.6">SYSTEM ARCHITECTURE</text>
+  <text x="820" y="692" text-anchor="middle" fill="#caf0f8" font-size="12" font-weight="700">MyFitnessGoals Backend</text>
+  <rect x="30" y="654" width="280" height="50" rx="2" fill="#0d1f3c" stroke="#00b4d8" stroke-width="0.5"/>
+  <text x="42" y="670" fill="#48cae4" font-size="9" opacity="0.6">LEGEND</text>
+  <line x1="42" y1="684" x2="72" y2="684" stroke="#00b4d8" stroke-width="1.5"/>
+  <text x="78" y="688" fill="#caf0f8" font-size="9">Data flow</text>
+  <line x1="130" y1="684" x2="160" y2="684" stroke="#06d6a0" stroke-width="1.5"/>
+  <text x="166" y="688" fill="#caf0f8" font-size="9">MCP / SSE</text>
+  <line x1="230" y1="684" x2="260" y2="684" stroke="#f77f00" stroke-width="1.5"/>
+  <text x="266" y="688" fill="#caf0f8" font-size="9">External</text>
+</svg>

@@ -1,0 +1,109 @@
+name: CI
+
+on:
+  pull_request:
+    branches:
+      - dev
+      - 'epic/**'
+    paths:
+      - 'myfitnessgoals-api/**/*.go'
+      - 'myfitnessgoals-api/go.mod'
+      - 'myfitnessgoals-api/go.sum'
+      - 'myfitnessgoals-api/.golangci.yml'
+      - 'myfitnessgoals-api/.golangci.yaml'
+
+permissions:
+  contents: read
+
+jobs:
+  test:
+    runs-on: ubuntu-latest
+    env:
+      GOPRIVATE: github.com/your-org/*
+    defaults:
+      run:
+        working-directory: ./myfitnessgoals-api
+
+    steps:
+      - name: Checkout code
+        uses: actions/checkout@v4
+
+      - name: Set up Go
+        uses: actions/setup-go@v5
+        with:
+          go-version-file: ./myfitnessgoals-api/go.mod
+          cache: true
+          cache-dependency-path: ./myfitnessgoals-api/go.sum
+
+      - name: Configure git auth for private modules
+        env:
+          GH_BUILD_TOKEN: ${{ secrets.GH_BUILD_TOKEN }}
+        run: git config --global url."https://${GH_BUILD_TOKEN}@github.com/".insteadOf "https://github.com/"
+
+      - name: Download Go modules
+        run: go mod download
+
+      - name: Run test suite with race detector
+        run: go test -race -coverprofile=coverage.out ./...
+
+      - name: Check services test coverage (>= 80%)
+        run: |
+          COVERAGE=$(awk '
+            /^mode:/ { next }
+            /internal\/application\/services/ {
+              total += $(NF-1)
+              if ($NF > 0) covered += $(NF-1)
+            }
+            END {
+              if (total > 0) printf "%.1f", covered/total*100
+              else print "0"
+            }
+          ' coverage.out)
+          echo "Services coverage: ${COVERAGE}%"
+          MIN_COVERAGE=80
+          if (( $(echo "$COVERAGE < $MIN_COVERAGE" | bc -l) )); then
+            echo "::error::Services coverage ${COVERAGE}% is below minimum ${MIN_COVERAGE}%"
+            exit 1
+          fi
+          echo "Services coverage check passed: ${COVERAGE}% >= ${MIN_COVERAGE}%"
+
+  lint:
+    runs-on: ubuntu-latest
+    env:
+      GOPRIVATE: github.com/your-org/*
+    defaults:
+      run:
+        working-directory: ./myfitnessgoals-api
+
+    steps:
+      - name: Checkout code
+        uses: actions/checkout@v4
+
+      - name: Set up Go
+        uses: actions/setup-go@v5
+        with:
+          go-version-file: ./myfitnessgoals-api/go.mod
+          cache: true
+          cache-dependency-path: ./myfitnessgoals-api/go.sum
+
+      - name: Configure git auth for private modules
+        env:
+          GH_BUILD_TOKEN: ${{ secrets.GH_BUILD_TOKEN }}
+        run: git config --global url."https://${GH_BUILD_TOKEN}@github.com/".insteadOf "https://github.com/"
+
+      - name: Download Go modules
+        run: go mod download
+
+      - name: golangci-lint
+        uses: golangci/golangci-lint-action@v7
+        with:
+          version: v2.11.4
+          working-directory: ./myfitnessgoals-api
+          args: --timeout=3m
+
+      - name: Run govulncheck
+        uses: golang/govulncheck-action@v1
+        with:
+          work-dir: ./myfitnessgoals-api
+          go-version-file: ./myfitnessgoals-api/go.mod
+          repo-checkout: false

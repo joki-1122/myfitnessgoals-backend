@@ -1,0 +1,17 @@
+services:
+  api:
+    image: your-dockerhub-user/myfitnessgoals:latest  
+    ports:
+      - "8080:8080"
+    container_name: myfitnessgoals-api-container
+    env_file:
+      - .env  # Make sure the .env file exists with necessary environment variables
+
+  watchtower:
+    image: containrrr/watchtower:latest
+    container_name: watchtower
+    volumes:
+      - /var/run/docker.sock:/var/run/docker.sock  # Mount Docker socket to allow Watchtower to control container
+      - ~/.docker/config.json:/config.json
+    restart: always  # Ensure Watchtower always runs
+    command: --interval 300  # Set the interval for checking new images (300 seconds = 5 minutes)

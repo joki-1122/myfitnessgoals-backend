@@ -1,0 +1,3 @@
+ALTER TABLE exercise_templates
+    ALTER COLUMN name_en TYPE VARCHAR(100),
+    ALTER COLUMN name_hr TYPE VARCHAR(100);

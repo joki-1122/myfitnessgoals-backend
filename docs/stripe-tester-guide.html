@@ -1,0 +1,478 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>MyFitnessGoals — Stripe Payment Walkthrough</title>
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<style>
+  :root {
+    --fg: #1a1a1a;
+    --muted: #555;
+    --border: #e2e2e2;
+    --header-bg: #f5f5f5;
+    --success-bg: #e8f5e9;
+    --success-bd: #a5d6a7;
+    --warn-bg: #fff8e1;
+    --warn-bd: #ffd54f;
+    --danger-bg: #fdecea;
+    --danger-bd: #f5b7b1;
+    --info-bg: #e3f2fd;
+    --info-bd: #90caf9;
+    --link: #1565c0;
+    --mono: ui-monospace, SFMono-Regular, "SF Mono", Menlo, Consolas, monospace;
+  }
+
+  * { box-sizing: border-box; }
+  html { -webkit-text-size-adjust: 100%; }
+  body {
+    font: 16px/1.55 -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
+    color: var(--fg);
+    max-width: 900px;
+    margin: 2rem auto;
+    padding: 0 1.5rem 4rem;
+    background: #fff;
+  }
+
+  h1.doc-title { font-size: 1.9rem; margin: 0 0 .25rem; }
+  .subtitle { color: var(--muted); font-style: italic; margin: 0 0 2rem; }
+
+  h2 { font-size: 1.4rem; margin: 2.2rem 0 .75rem; border-bottom: 1px solid var(--border); padding-bottom: .35rem; }
+  h3 { font-size: 1.1rem; margin: 1.5rem 0 .5rem; }
+  h4 { font-size: 1rem; margin: 1rem 0 .25rem; color: var(--muted); }
+  p { margin: .5rem 0; }
+  a { color: var(--link); }
+  ul, ol { padding-left: 1.4rem; margin: .5rem 0; }
+  li { margin: .25rem 0; }
+  code { font-family: var(--mono); background: #f4f4f4; padding: 1px 5px; border-radius: 3px; font-size: .92em; }
+  pre { background: #f4f4f4; padding: .65rem .9rem; border-radius: 4px; overflow-x: auto; font-family: var(--mono); font-size: .9rem; line-height: 1.45; }
+
+  table {
+    width: 100%;
+    border-collapse: collapse;
+    margin: .75rem 0 1.25rem;
+    font-size: .94rem;
+  }
+  th, td {
+    border: 1px solid var(--border);
+    padding: .55rem .7rem;
+    text-align: left;
+    vertical-align: top;
+  }
+  th { background: var(--header-bg); font-weight: 600; }
+  td.mono { font-family: var(--mono); white-space: nowrap; }
+  td.num { width: 2rem; text-align: center; color: var(--muted); }
+
+  .tag {
+    display: inline-block;
+    width: 1.5rem;
+    text-align: center;
+    border-radius: 4px;
+    font-weight: 700;
+    padding: 1px 0;
+    font-family: var(--mono);
+    font-size: .9rem;
+  }
+  .tag.ok    { background: var(--success-bg); border: 1px solid var(--success-bd); color: #1b5e20; }
+  .tag.auth  { background: var(--warn-bg);    border: 1px solid var(--warn-bd);    color: #6d4c00; }
+  .tag.fail  { background: var(--danger-bg);  border: 1px solid var(--danger-bd);  color: #8b1a13; }
+  .tag.renew { background: var(--info-bg);    border: 1px solid var(--info-bd);    color: #0d47a1; }
+
+  .callout {
+    border-left: 4px solid var(--warn-bd);
+    background: var(--warn-bg);
+    padding: .65rem .9rem;
+    border-radius: 0 4px 4px 0;
+    margin: 1rem 0;
+  }
+  .callout.danger  { border-color: var(--danger-bd);  background: var(--danger-bg); }
+  .callout.success { border-color: var(--success-bd); background: var(--success-bg); }
+  .callout.info    { border-color: var(--info-bd);    background: var(--info-bg); }
+  .callout strong  { display: block; margin-bottom: .15rem; }
+
+  /* Phone mockup for the Action Required screen */
+  .phone-wrap {
+    display: flex;
+    justify-content: center;
+    margin: 1rem 0 1.5rem;
+  }
+  .phone {
+    width: 280px;
+    border: 8px solid #1a1a1a;
+    border-radius: 32px;
+    padding: 32px 18px 22px;
+    background: #fafafa;
+    box-shadow: 0 6px 28px rgba(0,0,0,.12);
+    text-align: center;
+    font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+  }
+  .phone-icon {
+    width: 72px; height: 72px;
+    border-radius: 50%;
+    background: rgba(255, 167, 38, 0.15);
+    margin: 24px auto 22px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    color: #f57c00;
+    font-size: 34px;
+    line-height: 1;
+  }
+  .phone-title  { font-size: 1.05rem; font-weight: 700; color: #1a1a1a; margin: 0 0 8px; }
+  .phone-desc   { font-size: .85rem;  color: #666; margin: 0 6px 28px; line-height: 1.4; }
+  .phone-btn    {
+    display: block;
+    width: 100%;
+    padding: 12px 0;
+    border-radius: 10px;
+    font-weight: 600;
+    font-size: .9rem;
+    border: 1px solid transparent;
+    margin-bottom: 10px;
+  }
+  .phone-btn.primary   { background: #2563eb; color: #fff; }
+  .phone-btn.secondary { background: #fafafa; color: #555; border-color: #d0d0d0; }
+  .phone-caption { color: var(--muted); font-size: .85rem; font-style: italic; text-align: center; margin-top: -.5rem; }
+
+  /* Print-friendly */
+  @media print {
+    body { margin: 0; max-width: none; font-size: 11pt; }
+    h2 { page-break-after: avoid; }
+    table, .callout { page-break-inside: avoid; }
+    a { color: inherit; text-decoration: none; }
+  }
+</style>
+</head>
+<body>
+
+<h1 class="doc-title">MyFitnessGoals — Stripe Payment Walkthrough</h1>
+<p class="subtitle">End-to-end walkthrough of the Stripe checkout, subscription activation, decline handling, and the mobile "Action Required" signal.</p>
+
+<h2>1. What you need</h2>
+<table>
+  <tr><th style="width: 30%">Item</th><th>Details</th></tr>
+  <tr>
+    <td><strong>Web app URL</strong></td>
+    <td>Use the dev environment (<code>https://dev.myfitnessgoals.app</code>) for testing. The production URL is <code>https://app.myfitnessgoals.app</code>.</td>
+  </tr>
+  <tr>
+    <td><strong>Trainer account</strong></td>
+    <td>A fresh trainer email + password. Do not use a personal account — the subscription state will be polluted.</td>
+  </tr>
+  <tr>
+    <td><strong>Stripe Dashboard access</strong> (optional)</td>
+    <td>Sandbox Administrator role on the Stripe sandbox. See section 4.</td>
+  </tr>
+  <tr>
+    <td><strong>Test cards</strong></td>
+    <td>Provided in section 5. Use any future expiry (e.g. <code>12/34</code>), any 3-digit CVC, any ZIP code.</td>
+  </tr>
+</table>
+
+<h2>2. Prerequisite — Stripe webhook must be configured</h2>
+<div class="callout danger">
+  <strong>Without a working webhook, payments silently break.</strong>
+  Stripe will charge the card and redirect back to the app, but the subscription will <em>never</em> activate because the backend has no other way to learn that the payment succeeded. The user ends up charged in Stripe but locked out in MyFitnessGoals.
+</div>
+
+<p>In <strong>Stripe Dashboard → Developers → Webhooks → Add endpoint</strong>:</p>
+<ul>
+  <li><strong>Endpoint URL</strong>: <code>{BACKEND_URL}/api/v1/subscriptions/webhook</code></li>
+  <li><strong>Events to send</strong>:
+    <ul>
+      <li><code>checkout.session.completed</code></li>
+      <li><code>customer.subscription.created</code></li>
+      <li><code>customer.subscription.updated</code></li>
+      <li><code>customer.subscription.deleted</code></li>
+      <li><code>invoice.paid</code> (or <code>invoice.payment_succeeded</code>)</li>
+      <li><code>invoice.payment_failed</code></li>
+    </ul>
+  </li>
+  <li>Copy the signing secret (<code>whsec_…</code>) into the backend env var <code>STRIPE_WEBHOOK_SECRET</code> and restart the API.</li>
+</ul>
+
+<p>For local development, the easiest path is the Stripe CLI:</p>
+<pre>stripe listen --forward-to localhost:8080/api/v1/subscriptions/webhook</pre>
+<p>It prints a temporary <code>whsec_…</code> secret on startup that you set as <code>STRIPE_WEBHOOK_SECRET</code> while it's running.</p>
+
+<p><strong>How to verify the webhook is alive before testing payments:</strong> in Stripe Dashboard → Developers → Webhooks, click your endpoint → "Send test webhook" → choose <code>checkout.session.completed</code>. The "recent attempts" list should show a <code>2xx</code> response from the backend. If it shows <code>4xx</code> or <code>5xx</code>, fix that before touching the cards below.</p>
+
+<h2>3. Important — never use a real card</h2>
+<div class="callout danger">
+  <strong>Test mode only.</strong>
+  Only use the card numbers from section 5. Do not enter personal bank details into any field.
+</div>
+
+<h2>4. Stripe Dashboard access — Sandbox Administrator only</h2>
+<p>To inspect what reached Stripe (webhook attempts, customer records, decline reasons, invoices, test clocks), use the <strong>Sandbox Administrator</strong> role.</p>
+
+<h4>Allowed</h4>
+<ul>
+  <li><strong>Sandbox Administrator</strong> — full read/write inside the sandbox. View events, webhooks, customers, subscriptions, invoices, replay webhooks, advance test clocks.</li>
+</ul>
+
+<h4>Not allowed</h4>
+<ul>
+  <li><strong>Developer</strong> — exposes the secret API key and grants almost all Stripe resources.</li>
+  <li><strong>Admin</strong>, <strong>Analyst</strong>, or <strong>Support</strong> roles.</li>
+</ul>
+
+<p><em>To verify only the user-facing flow, dashboard access is not required — the test cards and the web app are enough. Dashboard access is needed for scenario 11 (renewal failure) because it requires a test clock.</em></p>
+
+<h2>5. Test cards</h2>
+<p>Use any future expiry date (for example <code>12/34</code>), any 3-digit CVC (Amex needs 4 digits), and any ZIP.</p>
+
+<h3>5.1 Successful payment</h3>
+<table>
+  <tr><th></th><th>Card number</th><th>What happens</th><th>What you should verify in the app</th></tr>
+  <tr>
+    <td><span class="tag ok">✓</span></td>
+    <td class="mono">4242 4242 4242 4242</td>
+    <td>Visa, succeeds immediately. No 3-D Secure challenge.</td>
+    <td>Stripe redirects to <code>/billing?checkout=success</code>. Within ~1–10 s the green "Subscription active" card appears and the chosen plan is highlighted as the current plan.</td>
+  </tr>
+  <tr>
+    <td><span class="tag ok">✓</span></td>
+    <td class="mono">5555 5555 5555 4444</td>
+    <td>Mastercard success.</td>
+    <td>Same as above. Use to confirm non-Visa cards also work.</td>
+  </tr>
+  <tr>
+    <td><span class="tag ok">✓</span></td>
+    <td class="mono">3782 822463 10005</td>
+    <td>American Express success (4-digit CVC).</td>
+    <td>Same as above. Verifies Amex acceptance.</td>
+  </tr>
+</table>
+
+<h3>5.2 3-D Secure (authentication challenge)</h3>
+<table>
+  <tr><th></th><th>Card number</th><th>What happens</th><th>What you should verify in the app</th></tr>
+  <tr>
+    <td><span class="tag auth">⚠</span></td>
+    <td class="mono">4000 0025 0000 3155</td>
+    <td>Requires authentication on every payment. Stripe shows an SCA modal.</td>
+    <td>Authentication modal appears. Subscription only becomes active after you click "Complete authentication".</td>
+  </tr>
+  <tr>
+    <td><span class="tag auth">⚠</span></td>
+    <td class="mono">4000 0027 6000 3184</td>
+    <td>Authentication required, then succeeds.</td>
+    <td>Same flow, useful for confirming the post-auth success path.</td>
+  </tr>
+</table>
+
+<h3>5.3 Declines — verify the error UX</h3>
+<table>
+  <tr><th></th><th>Card number</th><th>What happens</th><th>What you should verify in the app</th></tr>
+  <tr>
+    <td><span class="tag fail">✗</span></td>
+    <td class="mono">4000 0000 0000 0002</td>
+    <td>Generic <code>card_declined</code>.</td>
+    <td>Stripe shows a friendly decline message. No charge. The billing page stays on plan selection.</td>
+  </tr>
+  <tr>
+    <td><span class="tag fail">✗</span></td>
+    <td class="mono">4000 0000 0000 9995</td>
+    <td><code>insufficient_funds</code>.</td>
+    <td>Decline reason "insufficient funds" shown. App remains unsubscribed.</td>
+  </tr>
+  <tr>
+    <td><span class="tag fail">✗</span></td>
+    <td class="mono">4000 0000 0000 9987</td>
+    <td><code>lost_card</code>.</td>
+    <td>Decline message indicating the card was reported lost.</td>
+  </tr>
+  <tr>
+    <td><span class="tag fail">✗</span></td>
+    <td class="mono">4000 0000 0000 0069</td>
+    <td><code>expired_card</code>.</td>
+    <td>Decline message indicating the card is expired.</td>
+  </tr>
+  <tr>
+    <td><span class="tag fail">✗</span></td>
+    <td class="mono">4000 0000 0000 0127</td>
+    <td><code>incorrect_cvc</code>.</td>
+    <td>Decline message indicating incorrect CVC.</td>
+  </tr>
+  <tr>
+    <td><span class="tag fail">✗</span></td>
+    <td class="mono">4100 0000 0000 0019</td>
+    <td>Flagged as fraudulent.</td>
+    <td>Decline message similar to a generic decline. Use to test the "contact support" UX path.</td>
+  </tr>
+</table>
+
+<h3>5.4 Subscription renewal failure</h3>
+<table>
+  <tr><th></th><th>Card number</th><th>What happens</th><th>What you should verify in the app</th></tr>
+  <tr>
+    <td><span class="tag renew">⟲</span></td>
+    <td class="mono">4000 0000 0000 0341</td>
+    <td>Card is attached successfully but the first renewal charge fails.</td>
+    <td>Initial subscription becomes active. On the next renewal cycle, the subscription should flip to <code>past_due</code>, the user should receive a payment-failed notification, and the mobile app should show "Action Required". See scenario 11 for how to trigger the renewal without waiting a month.</td>
+  </tr>
+</table>
+
+<p>Full Stripe test card reference: <a href="https://docs.stripe.com/testing">https://docs.stripe.com/testing</a></p>
+
+<h2>6. Test scenarios</h2>
+<p>Each scenario is independent — if one fails, capture evidence (see section 7) and move on; do not block subsequent scenarios.</p>
+
+<table>
+  <tr><th>#</th><th>Scenario</th><th>Steps</th><th>Expected result</th></tr>
+  <tr>
+    <td class="num">1</td>
+    <td><strong>Happy path subscription</strong></td>
+    <td>Log in as a fresh trainer. Open Billing. Pick a plan. Pay with <code>4242 4242 4242 4242</code> (any future expiry, any CVC, any ZIP).</td>
+    <td>Stripe redirects to <code>/billing?checkout=success</code>. Within ~1–10 s a green "Subscription active" card appears and the chosen plan is highlighted as the current plan. If the trainer has the mobile app installed, a payment-success push notification arrives (title only, no amount). Refreshing the page keeps the active state.</td>
+  </tr>
+  <tr>
+    <td class="num">2</td>
+    <td><strong>3-D Secure authentication</strong></td>
+    <td>Repeat the subscription flow with card <code>4000 0025 0000 3155</code>. Complete the authentication modal that Stripe presents.</td>
+    <td>Subscription does <strong>not</strong> activate until the modal is completed. After completing, the success flow matches scenario 1.</td>
+  </tr>
+  <tr>
+    <td class="num">3</td>
+    <td><strong>3-D Secure cancelled</strong></td>
+    <td>Repeat scenario 2, but click "Fail authentication" in the Stripe modal.</td>
+    <td>Subscription does not activate. Friendly error displayed by Stripe. No charge is made. The billing page allows retrying.</td>
+  </tr>
+  <tr>
+    <td class="num">4</td>
+    <td><strong>Generic decline</strong></td>
+    <td>Subscription flow with <code>4000 0000 0000 0002</code>.</td>
+    <td>Stripe shows a decline message. User is returned to plan selection. No subscription created in the account.</td>
+  </tr>
+  <tr>
+    <td class="num">5</td>
+    <td><strong>Cancel from checkout</strong></td>
+    <td>Start checkout, then click the back arrow or "Cancel" link in Stripe Checkout.</td>
+    <td>Lands on <code>/billing?checkout=cancelled</code>. A toast says "Checkout cancelled. No charges were made." The URL query is stripped automatically (refresh does not retrigger).</td>
+  </tr>
+  <tr>
+    <td class="num">6</td>
+    <td><strong>Refresh during processing</strong></td>
+    <td>Run scenario 1. Immediately after returning to <code>/billing</code>, refresh the page once or twice.</td>
+    <td>Refreshing does not re-show the "Confirming your payment" toast. Status either reflects "active" (if the webhook arrived) or still shows the previous state. No infinite poll loop.</td>
+  </tr>
+  <tr>
+    <td class="num">7</td>
+    <td><strong>Mobile app shows "Continue on the web" screen</strong></td>
+    <td>Use a trainer that is currently unsubscribed (or whose subscription has expired). Open the iOS or Android app and attempt any trainer action (e.g. open clients, create a routine). The trigger fires on the first backend request, not at app startup.<br><br>What you should see — the full <strong>"Continue on the web"</strong> screen takes over the app (see section 6.1 for an exact reference).</td>
+    <td>
+      The screen must contain <em>only</em> these elements:
+      <ul style="margin-top:.25rem">
+        <li>An amber warning circle icon (alert-circle).</li>
+        <li>Bold centered title: <strong>"Continue on the web"</strong> (English) / <strong>"Nastavite na webu"</strong> (Croatian).</li>
+        <li>Description: <em>"Please sign in on our website to continue using My Fitness Goals."</em></li>
+        <li>Primary blue button: <strong>"Open website"</strong> — opens <code>https://www.myfitnessgoals.app/login</code> in the system browser.</li>
+        <li>Outlined secondary button: <strong>"Logout"</strong> (with logout icon).</li>
+        <li>System back button is blocked — pressing it does nothing.</li>
+      </ul>
+      It must <strong>not</strong> show any plan name, price, currency, Stripe ID, "subscribe" button, or amount. If any of those appear, that is a critical bug (App Store policy violation).
+    </td>
+  </tr>
+  <tr>
+    <td class="num">8</td>
+    <td><strong>Free-access (comp) trainer never sees Billing</strong></td>
+    <td>Log in as a trainer flagged with <code>HasFreeAccess = true</code> (granted by an admin). Try to navigate to <code>/billing</code> directly.</td>
+    <td>Page redirects to <code>/home</code>. No subscription API calls are made. The mobile app also never shows Action Required for this account.</td>
+  </tr>
+  <tr>
+    <td class="num">9</td>
+    <td><strong>Athlete (client) account never sees Billing</strong></td>
+    <td>Log in as an athlete account. Try to navigate to <code>/billing</code> directly.</td>
+    <td>Page redirects to <code>/client/home</code>. No subscription API calls are made.</td>
+  </tr>
+  <tr>
+    <td class="num">10</td>
+    <td><strong>Re-subscribe after past_due</strong></td>
+    <td>Take a trainer whose subscription is in <code>past_due</code> state (use the result of scenario 11, or set it manually in Stripe). Pick a plan (same or different) and pay with <code>4242 4242 4242 4242</code>.</td>
+    <td>Checkout succeeds. The existing <code>past_due</code> record is replaced by an active one — no duplicate subscription is created in Stripe. The plan shown after success matches the picked plan.</td>
+  </tr>
+  <tr>
+    <td class="num">11</td>
+    <td><strong>Renewal failure (requires Sandbox Administrator)</strong></td>
+    <td>Subscribe with card <code>4000 0000 0000 0341</code>. In Stripe Dashboard, attach a <strong>test clock</strong> to that customer (Customers → click customer → Test clock → Advance time) and advance past the next billing date — or manually pay the customer's invoice with the same failing card.</td>
+    <td>Subscription transitions to <code>past_due</code>. The user receives a payment-failed push notification (title only, no amount). On the next request, the mobile app shows Action Required. On web, the billing page shows "Subscription required".</td>
+  </tr>
+  <tr>
+    <td class="num">12</td>
+    <td><strong>Trial via referral code</strong></td>
+    <td>Register a new trainer using a valid referral code. Open Billing and pick a plan.</td>
+    <td>Stripe Checkout opens in trial mode — a payment method is collected but no immediate charge. After completing, the subscription becomes active and "Trial until {date}" is shown on the billing page. After the trial ends, the first renewal charge runs normally.</td>
+  </tr>
+  <tr>
+    <td class="num">13</td>
+    <td><strong>Current plan button stays disabled</strong></td>
+    <td>While subscribed to a plan, observe the plan card for the current plan. Refresh several times.</td>
+    <td>The button on the current plan reads "Current plan" and is disabled. Buttons on other plans remain enabled. State is consistent across refreshes.</td>
+  </tr>
+  <tr>
+    <td class="num">14</td>
+    <td><strong>Multiple sessions</strong></td>
+    <td>Open the app in two browser tabs as the same trainer. Start checkout from one tab, complete it; then refresh the other tab.</td>
+    <td>Both tabs converge on the active subscription state without duplicate charges. No duplicate subscriptions are created in Stripe.</td>
+  </tr>
+</table>
+
+<h3>6.1 Reference — the mobile "Continue on the web" screen</h3>
+<p>This is the exact screen the mobile app shows when scenario 7 triggers. The tester should compare what the app renders against this reference; any difference (extra text, prices, plan names, a subscribe button, a different title) is a bug.</p>
+
+<div class="phone-wrap">
+  <div class="phone">
+    <div class="phone-icon">⚠</div>
+    <p class="phone-title">Continue on the web</p>
+    <p class="phone-desc">Please sign in on our website to continue using My Fitness Goals.</p>
+    <button class="phone-btn primary" type="button">Open website</button>
+    <button class="phone-btn secondary" type="button">↩  Logout</button>
+  </div>
+</div>
+<p class="phone-caption">Approximate rendering. Exact pixels may vary slightly between iOS and Android.</p>
+
+<table>
+  <tr><th style="width: 35%">Element</th><th>Expected</th></tr>
+  <tr><td>Background</td><td>Plain app background, no other UI behind it. Takes over the whole screen.</td></tr>
+  <tr><td>Icon</td><td>Amber/orange warning circle (alert-circle), centered.</td></tr>
+  <tr><td>Title (English)</td><td><strong>Continue on the web</strong></td></tr>
+  <tr><td>Title (Croatian)</td><td><strong>Nastavite na webu</strong></td></tr>
+  <tr><td>Description (English)</td><td><em>Please sign in on our website to continue using My Fitness Goals.</em></td></tr>
+  <tr><td>Description (Croatian)</td><td><em>Molimo prijavite se na našoj web stranici za nastavak korištenja My Fitness Goals.</em></td></tr>
+  <tr><td>Primary button</td><td><strong>Open website</strong> / <strong>Otvori web stranicu</strong> — opens <code>https://www.myfitnessgoals.app/login</code> in the system browser.</td></tr>
+  <tr><td>Secondary button</td><td><strong>Logout</strong> / <strong>Odjava</strong> — with a logout icon.</td></tr>
+  <tr><td>System back button</td><td>Blocked. Pressing it does <strong>nothing</strong> — the user cannot escape this screen except via Open website or Logout.</td></tr>
+  <tr><td>Bottom tab bar / app chrome</td><td>Hidden. No clients tab, no routines tab, no settings.</td></tr>
+</table>
+
+<div class="callout danger">
+  <strong>Critical bugs on this screen.</strong>
+  Any of the following constitutes a critical bug (App Store policy violation):
+  <ul style="margin-top:.25rem">
+    <li>A plan name appears (Starter, Pro, Business, Elite).</li>
+    <li>A price or currency appears anywhere.</li>
+    <li>A "Subscribe", "Upgrade", "Buy", or "Purchase" button appears.</li>
+    <li>A Stripe ID (<code>cus_…</code>, <code>sub_…</code>, <code>pi_…</code>, <code>price_…</code>) leaks into the UI.</li>
+    <li>A trial end date or renewal date appears.</li>
+  </ul>
+</div>
+
+<h2>7. What to capture when something goes wrong</h2>
+<ol>
+  <li>Scenario number from section 6 (or a one-line description if the issue is outside the listed scenarios).</li>
+  <li>Steps to reproduce — exact card used, plan picked, browser, OS.</li>
+  <li>Screenshot or screen recording showing the unexpected state.</li>
+  <li>Browser console output (DevTools → Console) and Network tab entries for any failed requests.</li>
+  <li>With Stripe Dashboard access: the <strong>Event ID</strong> from <em>Developers → Events</em> that corresponds to the action, and the most recent webhook delivery status from <em>Developers → Webhooks → your endpoint</em>.</li>
+  <li>Time of the test in <strong>UTC</strong> for log correlation.</li>
+</ol>
+
+<h2>8. Expected behavior — not a bug</h2>
+<ul>
+  <li>Inability to pay inside the iOS or Android app. <em>By design — payments are web-only.</em></li>
+  <li>Lack of plan names, prices, or "subscribe" buttons inside the mobile app. <em>Also by design.</em></li>
+  <li>No "Cancel subscription" button on the web billing page. <em>User-initiated cancel is not implemented yet; cancellations happen via Stripe Dashboard or account deletion.</em></li>
+</ul>
+
+</body>
+</html>

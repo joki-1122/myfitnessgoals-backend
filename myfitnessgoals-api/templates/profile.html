@@ -1,0 +1,614 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>{{.TrainerName}} - Personal Trainer | MyFitnessGoals</title>
+    <meta name="description" content="{{.Headline}}">
+    {{if .IsPreview}}<meta name="robots" content="noindex">{{end}}
+
+    <!-- OpenGraph -->
+    <meta property="og:type" content="profile">
+    <meta property="og:title" content="{{.TrainerName}} - Personal Trainer">
+    <meta property="og:description" content="{{.Headline}}">
+    {{if .ProfileImageUrl}}<meta property="og:image" content="{{.ProfileImageUrl}}">{{end}}
+    <meta property="og:url" content="{{.BaseUrl}}/p/{{.Slug}}">
+
+    <!-- Twitter Card -->
+    <meta name="twitter:card" content="summary_large_image">
+    <meta name="twitter:title" content="{{.TrainerName}} - Personal Trainer">
+    <meta name="twitter:description" content="{{.Headline}}">
+    {{if .ProfileImageUrl}}<meta name="twitter:image" content="{{.ProfileImageUrl}}">{{end}}
+
+    <style>
+        /* Reset & base */
+        *, *::before, *::after { margin: 0; padding: 0; box-sizing: border-box; }
+        html { scroll-behavior: smooth; -webkit-text-size-adjust: 100%; }
+        body {
+            font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif;
+            background: #0f0f1a;
+            color: #e0e0e0;
+            line-height: 1.6;
+            -webkit-font-smoothing: antialiased;
+            padding-bottom: 80px; /* space for sticky CTA */
+        }
+        a { color: #16a34a; text-decoration: none; }
+        a:hover { text-decoration: underline; }
+        img { max-width: 100%; display: block; }
+
+        /* Preview banner */
+        .preview-banner {
+            background: #f59e0b;
+            color: #000;
+            text-align: center;
+            padding: 8px 16px;
+            font-weight: 700;
+            font-size: 14px;
+            position: fixed;
+            top: 0;
+            left: 0;
+            right: 0;
+            z-index: 9999;
+        }
+
+        /* Container */
+        .container {
+            max-width: 720px;
+            margin: 0 auto;
+            padding: 0 20px;
+        }
+
+        /* Hero */
+        .hero {
+            text-align: center;
+            padding: 48px 20px 32px;
+            background: linear-gradient(180deg, #1a1a2e 0%, #0f0f1a 100%);
+        }
+        .hero-avatar {
+            width: 120px;
+            height: 120px;
+            border-radius: 50%;
+            object-fit: cover;
+            border: 3px solid #16a34a;
+            margin: 0 auto 20px;
+            background: #1e1e32;
+        }
+        .hero-placeholder {
+            width: 120px;
+            height: 120px;
+            border-radius: 50%;
+            border: 3px solid #16a34a;
+            margin: 0 auto 20px;
+            background: #1e1e32;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 48px;
+            color: #16a34a;
+            font-weight: 700;
+        }
+        .hero-name {
+            font-size: 28px;
+            font-weight: 700;
+            color: #ffffff;
+            margin-bottom: 4px;
+        }
+        .hero-verified {
+            display: inline-flex;
+            align-items: center;
+            gap: 6px;
+            color: #16a34a;
+            font-size: 14px;
+            font-weight: 600;
+            margin-bottom: 12px;
+        }
+        .hero-verified svg { width: 16px; height: 16px; fill: #16a34a; }
+        .hero-headline {
+            font-size: 18px;
+            color: #9ca3af;
+            max-width: 540px;
+            margin: 0 auto;
+        }
+        .hero-location {
+            font-size: 14px;
+            color: #6b7280;
+            margin-top: 8px;
+        }
+
+        /* Stats row */
+        .stats {
+            display: grid;
+            grid-template-columns: repeat(4, 1fr);
+            gap: 12px;
+            padding: 24px 0;
+        }
+        .stat-card {
+            background: #1a1a2e;
+            border: 1px solid #2a2a3e;
+            border-radius: 12px;
+            padding: 16px 8px;
+            text-align: center;
+        }
+        .stat-value {
+            font-size: 24px;
+            font-weight: 700;
+            color: #16a34a;
+        }
+        .stat-label {
+            font-size: 11px;
+            color: #6b7280;
+            text-transform: uppercase;
+            letter-spacing: 0.5px;
+            margin-top: 4px;
+        }
+
+        /* Section */
+        .section {
+            padding: 32px 0;
+            border-top: 1px solid #1e1e32;
+        }
+        .section-title {
+            font-size: 20px;
+            font-weight: 700;
+            color: #ffffff;
+            margin-bottom: 16px;
+        }
+
+        /* Tags */
+        .tags-grid {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 8px;
+        }
+        .tag-badge {
+            display: inline-flex;
+            align-items: center;
+            gap: 4px;
+            background: rgba(22, 163, 74, 0.12);
+            color: #16a34a;
+            padding: 6px 14px;
+            border-radius: 20px;
+            font-size: 13px;
+            font-weight: 500;
+            border: 1px solid rgba(22, 163, 74, 0.25);
+        }
+        .tag-icon { font-size: 14px; }
+        .tag-category {
+            font-size: 11px;
+            color: #6b7280;
+            text-transform: uppercase;
+            letter-spacing: 0.5px;
+            margin-bottom: 8px;
+            font-weight: 600;
+        }
+        .tag-group { margin-bottom: 16px; }
+        .tag-group:last-child { margin-bottom: 0; }
+
+        /* Bio */
+        .bio-text {
+            font-size: 16px;
+            color: #d1d5db;
+            line-height: 1.8;
+            white-space: pre-wrap;
+        }
+
+        /* Gallery */
+        .gallery-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fill, minmax(200px, 1fr));
+            gap: 12px;
+        }
+        .gallery-item {
+            position: relative;
+            border-radius: 12px;
+            overflow: hidden;
+            aspect-ratio: 1;
+            background: #1a1a2e;
+        }
+        .gallery-item img, .gallery-item video {
+            width: 100%;
+            height: 100%;
+            object-fit: cover;
+        }
+        .gallery-caption {
+            position: absolute;
+            bottom: 0;
+            left: 0;
+            right: 0;
+            background: linear-gradient(transparent, rgba(0,0,0,0.8));
+            padding: 24px 12px 12px;
+            font-size: 13px;
+            color: #e0e0e0;
+        }
+
+        /* Testimonials */
+        .testimonials-grid {
+            display: grid;
+            gap: 16px;
+        }
+        .testimonial-card {
+            background: #1a1a2e;
+            border: 1px solid #2a2a3e;
+            border-radius: 12px;
+            padding: 24px;
+        }
+        .testimonial-quote {
+            font-size: 15px;
+            font-style: italic;
+            color: #d1d5db;
+            line-height: 1.7;
+            margin-bottom: 16px;
+        }
+        .testimonial-quote::before { content: "\201C"; font-size: 24px; color: #16a34a; margin-right: 4px; }
+        .testimonial-quote::after { content: "\201D"; font-size: 24px; color: #16a34a; margin-left: 4px; }
+        .testimonial-author {
+            display: flex;
+            align-items: center;
+            gap: 12px;
+        }
+        .testimonial-photo {
+            width: 40px;
+            height: 40px;
+            border-radius: 50%;
+            object-fit: cover;
+            background: #2a2a3e;
+        }
+        .testimonial-name {
+            font-size: 14px;
+            font-weight: 600;
+            color: #ffffff;
+        }
+
+        /* Details */
+        .details-grid {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 16px;
+        }
+        .detail-item {
+            background: #1a1a2e;
+            border: 1px solid #2a2a3e;
+            border-radius: 12px;
+            padding: 16px;
+        }
+        .detail-label {
+            font-size: 12px;
+            color: #6b7280;
+            text-transform: uppercase;
+            letter-spacing: 0.5px;
+            margin-bottom: 6px;
+        }
+        .detail-value {
+            font-size: 15px;
+            color: #ffffff;
+            font-weight: 500;
+        }
+
+        /* Social links */
+        .social-links {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 12px;
+            justify-content: center;
+        }
+        .social-link {
+            display: inline-flex;
+            align-items: center;
+            gap: 8px;
+            background: #1a1a2e;
+            border: 1px solid #2a2a3e;
+            color: #d1d5db;
+            padding: 10px 20px;
+            border-radius: 8px;
+            font-size: 14px;
+            font-weight: 500;
+            transition: all 0.2s;
+            text-decoration: none;
+        }
+        .social-link:hover {
+            background: #2a2a3e;
+            color: #16a34a;
+            text-decoration: none;
+        }
+
+        /* Sticky CTA */
+        .cta-bar {
+            position: fixed;
+            bottom: 0;
+            left: 0;
+            right: 0;
+            background: rgba(15, 15, 26, 0.95);
+            backdrop-filter: blur(12px);
+            -webkit-backdrop-filter: blur(12px);
+            border-top: 1px solid #2a2a3e;
+            padding: 12px 20px;
+            z-index: 100;
+        }
+        .cta-inner {
+            max-width: 720px;
+            margin: 0 auto;
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            gap: 12px;
+        }
+        .cta-info {
+            font-size: 14px;
+            color: #9ca3af;
+        }
+        .cta-info strong { color: #fff; }
+        .cta-button {
+            display: inline-flex;
+            align-items: center;
+            gap: 8px;
+            background: #16a34a;
+            color: #fff;
+            padding: 12px 28px;
+            border-radius: 8px;
+            font-size: 15px;
+            font-weight: 600;
+            text-decoration: none;
+            transition: background 0.2s;
+            white-space: nowrap;
+        }
+        .cta-button:hover {
+            background: #15803d;
+            text-decoration: none;
+        }
+
+        /* Accepting clients badge */
+        .accepting-badge {
+            display: inline-flex;
+            align-items: center;
+            gap: 6px;
+            font-size: 13px;
+            font-weight: 600;
+            padding: 4px 12px;
+            border-radius: 16px;
+            margin-top: 12px;
+        }
+        .accepting-badge.open {
+            background: rgba(22, 163, 74, 0.15);
+            color: #22c55e;
+        }
+        .accepting-badge.closed {
+            background: rgba(107, 114, 128, 0.15);
+            color: #6b7280;
+        }
+        .accepting-dot {
+            width: 8px;
+            height: 8px;
+            border-radius: 50%;
+        }
+        .accepting-badge.open .accepting-dot { background: #22c55e; }
+        .accepting-badge.closed .accepting-dot { background: #6b7280; }
+
+        /* Responsive */
+        @media (max-width: 480px) {
+            .stats { grid-template-columns: repeat(2, 1fr); }
+            .details-grid { grid-template-columns: 1fr; }
+            .gallery-grid { grid-template-columns: repeat(2, 1fr); }
+            .hero-name { font-size: 24px; }
+            .hero-headline { font-size: 16px; }
+            .stat-value { font-size: 20px; }
+            .cta-info { display: none; }
+            .cta-inner { justify-content: center; }
+        }
+    </style>
+</head>
+<body>
+    {{if .IsPreview}}
+    <div class="preview-banner">PREVIEW MODE - Not visible to the public</div>
+    <div style="height: 36px;"></div>
+    {{end}}
+
+    <!-- Hero Section -->
+    <div class="hero">
+        {{if .ProfileImageUrl}}
+        <img class="hero-avatar" src="{{.ProfileImageUrl}}" alt="{{.TrainerName}}">
+        {{else}}
+        <div class="hero-placeholder">{{slice .TrainerName 0 1}}</div>
+        {{end}}
+
+        <h1 class="hero-name">{{.TrainerName}}</h1>
+
+        {{if .IsVerified}}
+        <div class="hero-verified">
+            <svg viewBox="0 0 24 24"><path d="M9 16.17L4.83 12l-1.42 1.41L9 19 21 7l-1.41-1.41z"/></svg>
+            Verified Trainer
+        </div>
+        {{end}}
+
+        {{if .Headline}}
+        <p class="hero-headline">{{.Headline}}</p>
+        {{end}}
+
+        {{if or .LocationCity .LocationCountry}}
+        <p class="hero-location">
+            {{if .LocationCity}}{{.LocationCity}}{{end}}{{if and .LocationCity .LocationCountry}}, {{end}}{{if .LocationCountry}}{{.LocationCountry}}{{end}}
+        </p>
+        {{end}}
+
+        {{if .AcceptingClients}}
+        <span class="accepting-badge open"><span class="accepting-dot"></span> Accepting New Clients</span>
+        {{else}}
+        <span class="accepting-badge closed"><span class="accepting-dot"></span> Not Accepting Clients</span>
+        {{end}}
+    </div>
+
+    <div class="container">
+        <!-- Stats -->
+        <div class="stats">
+            {{with .Stats}}
+            <div class="stat-card">
+                <div class="stat-value">{{.TotalClientsTrained}}</div>
+                <div class="stat-label">Clients Trained</div>
+            </div>
+            <div class="stat-card">
+                <div class="stat-value">{{.TotalWorkoutsSupervised}}</div>
+                <div class="stat-label">Workouts</div>
+            </div>
+            <div class="stat-card">
+                <div class="stat-value">{{.ActiveRoutines}}</div>
+                <div class="stat-label">Active Routines</div>
+            </div>
+            <div class="stat-card">
+                <div class="stat-value">{{.MemberSinceYear}}</div>
+                <div class="stat-label">Member Since</div>
+            </div>
+            {{end}}
+        </div>
+
+        <!-- Tags -->
+        {{if .Tags}}
+        <div class="section">
+            <h2 class="section-title">Specializations</h2>
+            <div class="tags-grid">
+                {{range .Tags}}
+                <span class="tag-badge">
+                    {{if .Icon}}<span class="tag-icon">{{.Icon}}</span>{{end}}
+                    {{.Name}}
+                </span>
+                {{end}}
+            </div>
+        </div>
+        {{end}}
+
+        <!-- Bio -->
+        {{if .Bio}}
+        <div class="section">
+            <h2 class="section-title">About</h2>
+            <p class="bio-text">{{.Bio}}</p>
+        </div>
+        {{end}}
+
+        <!-- Gallery -->
+        {{if .Gallery}}
+        <div class="section">
+            <h2 class="section-title">Gallery</h2>
+            <div class="gallery-grid">
+                {{range .Gallery}}
+                <div class="gallery-item">
+                    {{if eq .Type "video"}}
+                    <video src="{{.Url}}" controls preload="metadata" playsinline></video>
+                    {{else}}
+                    <img src="{{.Url}}" alt="{{.Caption}}" loading="lazy">
+                    {{end}}
+                    {{if .Caption}}
+                    <div class="gallery-caption">{{.Caption}}</div>
+                    {{end}}
+                </div>
+                {{end}}
+            </div>
+        </div>
+        {{end}}
+
+        <!-- Testimonials -->
+        {{if .Testimonials}}
+        <div class="section">
+            <h2 class="section-title">Client Testimonials</h2>
+            <div class="testimonials-grid">
+                {{range .Testimonials}}
+                <div class="testimonial-card">
+                    <p class="testimonial-quote">{{.Quote}}</p>
+                    <div class="testimonial-author">
+                        {{if .PhotoUrl}}
+                        <img class="testimonial-photo" src="{{.PhotoUrl}}" alt="{{.ClientName}}">
+                        {{end}}
+                        <span class="testimonial-name">{{.ClientName}}</span>
+                    </div>
+                </div>
+                {{end}}
+            </div>
+        </div>
+        {{end}}
+
+        <!-- Details -->
+        {{if or .YearsOfExperience .Certifications .Languages .PricePerSession .PricePerMonth .SessionDurationMinutes .WebsiteUrl}}
+        <div class="section">
+            <h2 class="section-title">Details</h2>
+            <div class="details-grid">
+                {{if .YearsOfExperience}}
+                <div class="detail-item">
+                    <div class="detail-label">Experience</div>
+                    <div class="detail-value">{{.YearsOfExperience}} years</div>
+                </div>
+                {{end}}
+
+                {{if .PricePerSession}}
+                <div class="detail-item">
+                    <div class="detail-label">Session Price</div>
+                    <div class="detail-value">{{.PricePerSession}} {{.PriceCurrency}}</div>
+                </div>
+                {{end}}
+
+                {{if .PricePerMonth}}
+                <div class="detail-item">
+                    <div class="detail-label">Monthly Price</div>
+                    <div class="detail-value">{{.PricePerMonth}} {{.PriceCurrency}}</div>
+                </div>
+                {{end}}
+
+                {{if .SessionDurationMinutes}}
+                <div class="detail-item">
+                    <div class="detail-label">Session Duration</div>
+                    <div class="detail-value">{{.SessionDurationMinutes}} min</div>
+                </div>
+                {{end}}
+
+                {{if .Certifications}}
+                <div class="detail-item">
+                    <div class="detail-label">Certifications</div>
+                    <div class="detail-value">
+                        {{range $i, $c := .Certifications}}{{if $i}}, {{end}}{{$c}}{{end}}
+                    </div>
+                </div>
+                {{end}}
+
+                {{if .Languages}}
+                <div class="detail-item">
+                    <div class="detail-label">Languages</div>
+                    <div class="detail-value">
+                        {{range $i, $l := .Languages}}{{if $i}}, {{end}}{{$l}}{{end}}
+                    </div>
+                </div>
+                {{end}}
+
+                {{if .WebsiteUrl}}
+                <div class="detail-item">
+                    <div class="detail-label">Website</div>
+                    <div class="detail-value"><a href="{{.WebsiteUrl}}" target="_blank" rel="noopener">{{.WebsiteUrl}}</a></div>
+                </div>
+                {{end}}
+            </div>
+        </div>
+        {{end}}
+
+        <!-- Social Links -->
+        {{if .SocialLinks}}
+        <div class="section" style="text-align: center;">
+            <h2 class="section-title">Connect</h2>
+            <div class="social-links">
+                {{range .SocialLinks}}
+                <a class="social-link" href="{{.Url}}" target="_blank" rel="noopener noreferrer">
+                    {{.Platform}}
+                </a>
+                {{end}}
+            </div>
+        </div>
+        {{end}}
+    </div>
+
+    <!-- Sticky CTA Bar -->
+    <div class="cta-bar">
+        <div class="cta-inner">
+            <div class="cta-info">
+                Train with <strong>{{.TrainerName}}</strong>
+            </div>
+            <a class="cta-button" href="https://myfitnessgoals.app/trainer/{{.TrainerId}}">
+                Request Training
+            </a>
+        </div>
+    </div>
+</body>
+</html>

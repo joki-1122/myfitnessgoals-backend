@@ -1,0 +1,82 @@
+name: AI PR Review
+
+on:
+  pull_request:
+    branches:
+      - dev
+    types:
+      - opened
+      - synchronize
+
+permissions:
+  contents: read
+  pull-requests: write
+
+jobs:
+  ai-review:
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - name: Checkout code
+        uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+
+      - name: Set up Node
+        uses: actions/setup-node@v4
+        with:
+          node-version: 20
+
+      - name: Install OpenCode
+        run: npm install -g opencode-ai
+
+      - name: Configure OpenCode credentials
+        env:
+          ZAI_API_KEY: ${{ secrets.ZAI_API_KEY }}
+        run: |
+          mkdir -p ~/.local/share/opencode
+          mkdir -p ~/.config/opencode
+          cat > ~/.local/share/opencode/auth.json <<EOF
+          {
+            "zai-coding-plan": {
+              "type": "api",
+              "key": "$ZAI_API_KEY"
+            }
+          }
+          EOF
+          cat > ~/.config/opencode/opencode.json <<'EOF'
+          {
+            "$schema": "https://opencode.ai/config.json",
+            "provider": {
+              "zai-coding-plan": {
+                "npm": "@ai-sdk/openai-compatible",
+                "name": "Z.AI Coding Plan",
+                "options": {
+                  "baseURL": "https://api.z.ai/api/coding/paas/v4",
+                  "apiKey": "{env:ZAI_API_KEY}"
+                },
+                "models": {
+                  "glm-5.3": {
+                    "name": "GLM-5.3 (1M)",
+                    "limit": {
+                      "context": 1000000,
+                      "output": 131072
+                    }
+                  }
+                }
+              }
+            }
+          }
+          EOF
+
+      - name: Run AI PR Review
+        env:
+          GH_TOKEN: ${{ github.token }}
+          GITHUB_TOKEN: ${{ github.token }}
+          GITHUB_REPOSITORY: ${{ github.repository }}
+          PR_NUMBER: ${{ github.event.pull_request.number }}
+          ZAI_API_KEY: ${{ secrets.ZAI_API_KEY }}
+        run: |
+          opencode run "Review PR #$PR_NUMBER for $GITHUB_REPOSITORY using the repository pr-review skill. Follow the skill and post the review comments to GitHub yourself. Do not generate a separate local review summary for the workflow to post." \
+            --dir . \
+            --model zai-coding-plan/glm-5.3

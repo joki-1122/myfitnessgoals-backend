@@ -1,0 +1,11 @@
+{
+  "mcpServers": {
+    "myfitnessgoals": {
+      "command": "/path/to/mcp-server-binary",
+      "env": {
+        "API_BASE_URL": "https://your-api-url/api",
+        "AUTH_TOKEN": "your-jwt-token-here"
+      }
+    }
+  }
+}

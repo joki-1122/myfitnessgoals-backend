@@ -1,0 +1,1 @@
+DROP INDEX IF EXISTS idx_training_contracts_client_active;
