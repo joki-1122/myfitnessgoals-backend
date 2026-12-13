@@ -19,7 +19,6 @@ docs/superpowers/
 # Go
 *.exe
 *.test
-vendor/
 *.out
 __debug*
 go.work.sum
